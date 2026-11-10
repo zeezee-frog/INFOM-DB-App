@@ -14,9 +14,9 @@ mydb = mysql.connector.connect(
 mycursor = mydb.cursor()
 
 def insert_cast(movie_id, actor_id, character_role, role_type):
-    sqlFormula = "INSERT INTO Casts (MovieID, ActorID, CharacterRole, RoleType) VALUES (%s, %s, %s, %s)"
-    castInsert = (movie_id, actor_id, character_role, role_type)
-    mycursor.execute(sqlFormula, castInsert)
+    sqlFormula = """INSERT INTO Casts (MovieID, ActorID, CharacterRole, RoleType) 
+                    VALUES (%s, %s, %s, %s)"""
+    mycursor.execute(sqlFormula, (movie_id, actor_id, character_role, role_type))
     mydb.commit()
 
 def fetch_cast(cast_id):
@@ -29,5 +29,22 @@ def fetch_cast(cast_id):
         """
     mycursor.execute(sqlFormula, cast_id)
 
+def update_cast(cast_id, movie_id, actor_id, character_role, role_type):
+    sqlFormula = """UPDATE Casts 
+                    SET MovieID = %s,
+                    ActorID = %s,
+                    CharacterRole = %s,
+                    RoleType = %s
+                    WHERE CastID = %s
+        """
+    mycursor.execute(sqlFormula, (movie_id, actor_id, character_role, role_type, cast_id))
 
+def delete_cast(cast_id):
+    sqlFormula = """DELETE FROM Casts 
+                    WHERE CastID = %s"""
+    mycursor.execute(sqlFormula, (cast_id))
 
+def fetch_all_casts():
+    sqlFormula = """SELECT * 
+                    FROM Casts"""
+    mycursor.execute(sqlFormula)
