@@ -24,21 +24,20 @@ def add_movie(movieId, title, relDate, prodStudio, budget, earnings, ageRating, 
 def update_movie(movieId, title, relDate, prodStudio, budget, earnings, ageRating, runtime,genre):
 
     current = get_movie(movieId)
-    if not current:
-        return "Movie not found"
 
     curTitle,curRelDate, curProdStudio, curBudget, curEarnings, curAgeRating, curRuntime, curGenre = current
-    
-    sql = "UPDATE Movies SET Title = %s, ReleaseDate = %s, ProductionStudio = %s, Budget = %s, Earnings = %s, AgeRating = %s, Runtime = %s, Genre = %s WHERE MovieID = %s"
 
-    updTitle = updTitle if not title.get().strip() else title.get()
-    updRelDate = curRelDate if not relDate.get().strip() else relDate.get()
-    updProdStudio = curProdStudio if not prodStudio.get().strip() else prodStudio.get()
-    updBudget = curBudget if not budget.get().strip() else budget.get()
-    updEarnings = curEarnings if not earnings.get().strip() else earnings.get()
-    updAgeRating = curAgeRating if not ageRating.get().strip() else ageRating.get()
-    updRuntime = curRuntime if not runtime.get().strip() else runtime.get()
-    updGenre = curGenre if not genre.get().strip() else genre.get()
+    #checking if same values, if so, keep the current value
+    updTitle = title if title.strip() else curTitle
+    updRelDate = relDate if relDate.strip() else curRelDate
+    updProdStudio = prodStudio if prodStudio.strip() else curProdStudio
+    updBudget = budget if budget.strip() else curBudget
+    updEarnings = earnings if earnings.strip() else curEarnings
+    updAgeRating = ageRating if ageRating.strip() else curAgeRating
+    updRuntime = runtime if runtime.strip() else curRuntime
+    updGenre = genre if genre.strip() else curGenre
+
+    sql = "UPDATE Movies SET Title = %s, ReleaseDate = %s, ProductionStudio = %s, Budget = %s, Earnings = %s, AgeRating = %s, Runtime = %s, Genre = %s WHERE MovieID = %s"
 
     val = (updTitle, updRelDate, updProdStudio, updBudget, updEarnings, updAgeRating, updRuntime, updGenre, movieId) #tuple
     mycursor.execute(sql, val)
