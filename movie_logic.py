@@ -108,14 +108,21 @@ def delete_movie(movieId):
     md.delete_movie(movieId)
     return True
 
-def get_movie(movieId):
-    return md.get_movie(movieId)
-
-def filter_by_prodStudio(prodStudio):
-    return md.filter_by_prodStudio(prodStudio)
-
-def filter_by_ageRating(ageRating):
-    return md.filter_by_ageRating(ageRating)
-
-def filter_by_genre(genre):
-    return md.filter_by_genre(genre)
+def view_movie(filter, condition):
+    if filter == "":
+        return md.get_all()
+    elif filter == "Production Studio":
+        if not condition.strip():
+            tk.showerror("Input Error", "Production Studio cannot be empty.")
+            return False
+        return md.filter_by_prodStudio(condition) #condition is the prodStudio name
+    elif filter == "Age Rating":
+        if not condition.strip():
+            tk.showerror("Input Error", "Age Rating cannot be empty.")
+            return False
+        return md.filter_by_ageRating(condition) #condition is the ageRating
+    elif filter == "Genre":
+        if not condition.strip():
+            tk.showerror("Input Error", "Genre cannot be empty.")
+            return False
+        return md.filter_by_genre(condition) #condition is the genre
