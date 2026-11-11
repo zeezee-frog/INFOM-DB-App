@@ -76,7 +76,8 @@ def actors_add_menu(frame):
 
 # 2. Connector Function for GUI and Add Logic
 def add_record_connect(name, nationality, birth, gender):
-    a.add_actor(name, nationality, birth, gender)    
+    if not a.add_actor(name, nationality, birth, gender):
+        return    
     
     # Clears the fields in the GUI
     name.delete(0, tk.END)
@@ -103,6 +104,26 @@ def actors_update_menu(frame):
         nonlocal updID
         updID = actorID
         show_attributes(features, actorID)
+
+    # 2. Inner Connector Function for GUI and Update Logic
+    def update_record_connect(actID, name, nationality, birth, gender, drop, listbox):
+        if not a.update_actor(actID, name, nationality, birth, gender):
+            return
+
+        nonlocal records, actors
+        
+        # Clears all input
+        name.delete(0, tk.END)
+        nationality.delete(0, tk.END)
+        birth.delete(0, tk.END)
+        gender.set('')
+        drop.set('')
+        listbox.delete(0, tk.END)
+
+        records, actors = a.get_actors()
+
+        id_drop['values'] = actors
+        id_drop.set('')
 
     text_id = tk.Label(frame, text="Choose an Actor", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
     text_id.place(relx=0.07, rely=0.2)
@@ -148,21 +169,6 @@ def actors_update_menu(frame):
     back.place(relx=0.25, rely=0.9, anchor="center", relwidth=0.40, height=75)
     update.place(relx=0.76, rely=0.9, anchor="center", relwidth=0.39, height=75)
 
-# 2. Connector Function for GUI and Update Logic
-def update_record_connect(actID, name, nationality, birth, gender, drop, listbox):
-    if actID is None:
-        return
-
-    a.update_actor(actID, name, nationality, birth, gender)
-
-    # Clears all input
-    name.delete(0, tk.END)
-    nationality.delete(0, tk.END)
-    birth.delete(0, tk.END)
-    gender.set('')
-    drop.set('')
-    listbox.delete(0, tk.END)
-
 
 """ FUNCTIONS RELATED TO DELETING AN ACTOR RECORD  """
 # 1. Actor Delete Menu GUI
@@ -187,12 +193,8 @@ def actors_delete_menu(frame):
     def delete_record_connect():
         nonlocal dltID, records, actors
         
-        if dltID is None:
-            features.delete(0, tk.END)
-            features.insert(tk.END, "No chosen actor to delete")
+        if not a.delete_actor(dltID):
             return
-
-        a.delete_actor(dltID)
 
         features.delete(0, tk.END)
         records, actors = a.get_actors()
@@ -222,6 +224,7 @@ def actors_delete_menu(frame):
 
 
 """ FUNCTIONS RELATED TO VIEWING AN ACTOR RECORD  """
+# 1. Actor View Menu GUI
 def actors_view_menu(frame):
     driver.clear_frame(frame)
             
@@ -231,7 +234,7 @@ def actors_view_menu(frame):
 
     # Choose how to filter
     filters = ["Number of Awards", "Number of Movies", "Winner from a Specific Organization"]
-    condition = None
+    filter_field = None
 
     def select_filter(event):   # Function that allows an input from the Combobox to be immediately retrieved
         filter_choice = filter_drop.get()
@@ -240,40 +243,52 @@ def actors_view_menu(frame):
     # Helper function that shows the different options for filter when viewing
     def filter_view(filter_val):
         driver.clear_frame(filter_frame)
-        nonlocal condition
+        nonlocal filter_field
 
         if (filter_val == "Number of Awards"):
             # Num of Awards Filter
             text_numAwards = tk.Label(filter_frame, text="No. of Awards Won", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
             text_numAwards.place(relx=0.06, rely=0.1)
-            numAwards = tk.Entry(filter_frame, font=("Futura", 10, 'bold'))
+            numAwards = tk.Entry(filter_frame, font=("Futura", 13, 'bold'))
             numAwards.place(relx=0.063, rely=0.27, relwidth=0.50, height=30)
         
-            condition = numAwards.get()
+            filter_field = numAwards
 
         elif (filter_val == "Number of Movies"):
             # Num of Movies Filter
             text_numMovies = tk.Label(filter_frame, text="No. of Movies", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
             text_numMovies.place(relx=0.06, rely=0.1)
-            numMovies = tk.Entry(filter_frame, font=("Futura", 10, 'bold'))
+            numMovies = tk.Entry(filter_frame, font=("Futura", 13, 'bold'))
             numMovies.place(relx=0.063, rely=0.27, relwidth=0.50, height=30)
 
-            condition = numAwards.get()
+            filter_field = numMovies
             
         elif (filter_val == "Winner from a Specific Organization"):
             # Awards Organization Filter
-            orgs = [1, 2, 3]    # TO DO: Create function to get the current DISTINCT organizations in Awards table
+            orgs = a.get_orgs()    # TO DO: Create function to get the current DISTINCT organizations in Awards table
             text_org = tk.Label(filter_frame, text="Awarding Organization", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
             text_org.place(relx=0.06, rely=0.1)
-            org_drop = ttk.Combobox(filter_frame, values=orgs, font=("Futura", 10, 'bold'), state='readonly')
+            org_drop = ttk.Combobox(filter_frame, values=orgs, font=("Futura", 13, 'bold'), state='readonly')
             org_drop.place(relx=0.063, rely=0.27, relwidth=0.50, height=30)
             
-            condition = numAwards.get()
+            filter_field = org_drop
+
+    def view_action():  # Action for when view button is clicked
+        if filter_field is None:
+            view_record_connect(records, filter_drop.get())
+        else:
+            condition = filter_field.get().strip()
+            view_record_connect(records, filter_drop.get(), condition)
+
+    def clear_action(): # Action for when clear button is clicked
+        nonlocal filter_field
+        filter_field = None
+        remove_filter(filter_frame, filter_drop)
 
 
     text_filter = tk.Label(frame, text="Choose a Filter", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
     text_filter.place(relx=0.03, rely=0.2)
-    filter_drop = ttk.Combobox(frame, values=filters, font=("Futura", 10, 'bold'), state='readonly')
+    filter_drop = ttk.Combobox(frame, values=filters, font=("Futura", 13, 'bold'), state='readonly')
     filter_drop.set('')
     filter_drop.bind("<<ComboboxSelected>>", select_filter)     # Allows an input from the Combobox to be immediately retrieved
     filter_drop.place(relx=0.03, rely=0.27, relwidth=0.24, height=30)
@@ -290,39 +305,101 @@ def actors_view_menu(frame):
     table_frame = tk.Frame(frame, background="black")
     table_frame.place(relx=0.34, rely=0.27, relwidth=0.63, relheight=0.5)
 
-    records = ttk.Treeview(table_frame, columns=('id', 'name', 'nationality', 'birth', 'gender'), show='headings')  # Table to display the retrieved data
+    # Table to display retrieved data
+    records = ttk.Treeview(table_frame, columns=('id', 'name', 'awrds', 'movs', 'org', 'nationality', 'birth', 'gender'), show='headings')  # Table to display the retrieved data
     records.heading('id', text="ActorID")
     records.heading('name', text="Name")
+    records.heading('awrds', text="No. of Awards Won")
+    records.heading('movs', text="No. of Casted Movies")
+    records.heading('org', text="Organization")
     records.heading('nationality', text="Nationality")
     records.heading('birth', text="Birthdate")
     records.heading('gender', text="Gender")
+    records.configure(displaycolumns=('id', 'name', 'nationality', 'birth', 'gender'))  # Default columns to be displayed with no filter
     records.place(relx=0, rely=0, relwidth=1, relheight=1)
 
-    x_scroll = ttk.Scrollbar(table_frame, orient="horizontal", command=records.xview)   # Horizontal scrollbar
+    x_scroll = ttk.Scrollbar(table_frame, orient="horizontal", command=records.xview)   # Horizontal scrollbar for Table
     x_scroll.pack(side="bottom", fill="x")
-    y_scroll = ttk.Scrollbar(table_frame, orient="vertical", command=records.yview)     # Vertical scrollbar
+    y_scroll = ttk.Scrollbar(table_frame, orient="vertical", command=records.yview)     # Vertical scrollbar for Table
     y_scroll.pack(side="right", fill="y")
     
     # Buttons
-    clear = tk.Button(frame, text="Clear Filter", font=("Futura", 15, 'bold'), fg='#7a7a78', activeforeground='#d1c92a', command=lambda: remove_filter(filter_frame, filter_drop))
+    clear = tk.Button(frame, text="Clear Filter", font=("Futura", 15, 'bold'), fg='#7a7a78', activeforeground='#d1c92a', command=clear_action)
     back = tk.Button(frame, text="Back", font=("Futura", 30, 'bold'), fg='#7a7a78', activeforeground='#d1c92a', command=lambda: actors_main_menu(frame=frame))
-    view = tk.Button(frame, text="View", font=("Futura", 30, 'bold'), fg='#7a7a78', activeforeground='#d1c92a', command=lambda: view_record_connect(records, filter_drop.get(), condition))
+    view = tk.Button(frame, text="View", font=("Futura", 30, 'bold'), fg='#7a7a78', activeforeground='#d1c92a', command=view_action)
     clear.place(relx=0.15, rely=0.73, anchor="center", relwidth=0.13, height=38)
     back.place(relx=0.25, rely=0.9, anchor="center", relwidth=0.40, height=75)
     view.place(relx=0.76, rely=0.9, anchor="center", relwidth=0.39, height=75)
 
-# Helper function that removes the chosen filter
+# Helper function that clears the filter frame
 def remove_filter(filter_frame, drop_down):
     driver.clear_frame(filter_frame)
     drop_down.set('')
 
+# 2. Connector Function for GUI and View Logic
 def view_record_connect(table, filter_val, condition=None):
+    records = a.view_actor(filter_val, condition)
+
+    if type(records) == list and not records:   # Case for when no record is retrieved
+        table.delete(*table.get_children())
+        return
+    elif not records:
+        return
+    
     # Clears any previous data in the table
     table.delete(*table.get_children())
 
-    records = a.view_actor(filter_val, condition)
+    # Configures the shown headings in the table
+    if filter_val == '':
+        table.configure(displaycolumns=('id', 'name', 'nationality', 'birth', 'gender'))
+    elif filter_val == "Number of Awards":
+        table.configure(displaycolumns=('id', 'name', 'awrds', 'nationality', 'birth', 'gender'))
+    elif filter_val == "Number of Movies":
+        table.configure(displaycolumns=('id', 'name', 'movs', 'nationality', 'birth', 'gender'))
+    elif filter_val == "Winner from a Specific Organization":
+        table.configure(displaycolumns=('id', 'name', 'org', 'nationality', 'birth', 'gender'))
+
 
     # Inserts relevant records to the table
-    for i in range(len(records)):
-        record = (records[i][0], records[i][1], records[i][2], records[i][3], records[i][4])
-        table.insert(parent='', index=i, values=record)
+    if filter_val == '':
+        for i in range(len(records)):
+            idx = table.insert('', tk.END)
+
+            table.set(idx, 'id', records[i][0])
+            table.set(idx, 'name', records[i][1])
+            table.set(idx, 'nationality', records[i][2])
+            table.set(idx, 'birth', records[i][3])
+            table.set(idx, 'gender', records[i][4])
+            
+    elif filter_val == "Number of Awards":
+        for i in range(len(records)):
+            idx = table.insert('', tk.END)
+
+            table.set(idx, 'id', records[i][0])
+            table.set(idx, 'name', records[i][1])
+            table.set(idx, 'awrds', records[i][2])
+            table.set(idx, 'nationality', records[i][3])
+            table.set(idx, 'birth', records[i][4])
+            table.set(idx, 'gender', records[i][5])
+
+    elif filter_val == "Number of Movies":
+        for i in range(len(records)):
+            idx = table.insert('', tk.END)
+
+            table.set(idx, 'id', records[i][0])
+            table.set(idx, 'name', records[i][1])
+            table.set(idx, 'movs', records[i][2])
+            table.set(idx, 'nationality', records[i][3])
+            table.set(idx, 'birth', records[i][4])
+            table.set(idx, 'gender', records[i][5])
+            
+    elif filter_val == "Winner from a Specific Organization":
+        for i in range(len(records)):
+            idx = table.insert('', tk.END)
+
+            table.set(idx, 'id', records[i][0])
+            table.set(idx, 'name', records[i][1])
+            table.set(idx, 'org', records[i][2])
+            table.set(idx, 'nationality', records[i][3])
+            table.set(idx, 'birth', records[i][4])
+            table.set(idx, 'gender', records[i][5])
