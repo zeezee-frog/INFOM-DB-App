@@ -1,5 +1,6 @@
 import tkinter as tk
 from tkinter import ttk
+from tkinter import messagebox
 import driver as driver
 import main_menu as m
 import actor_logic as a
@@ -85,6 +86,8 @@ def add_record_connect(name, nationality, birth, gender):
     birth.delete(0, tk.END)
     gender.set('')
 
+    messagebox.showinfo(message="Successfully added new Actor Record")
+
 
 """ FUNCTIONS RELATED TO UPDATING AN ACTOR RECORD  """
 # 1. Actor Update Menu GUI
@@ -124,6 +127,8 @@ def actors_update_menu(frame):
 
         id_drop['values'] = actors
         id_drop.set('')
+
+        messagebox.showinfo(message="Successfully updated the Actor Record")
 
     text_id = tk.Label(frame, text="Choose an Actor", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
     text_id.place(relx=0.07, rely=0.2)
@@ -202,6 +207,8 @@ def actors_delete_menu(frame):
 
         id_drop['values'] = actors
         id_drop.set('')
+
+        messagebox.showinfo(message="Successfully deleted the Actor Record")
 
 
     text_id = tk.Label(frame, text="Choose an Actor", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
