@@ -169,9 +169,37 @@ def delete_cast(castID):
     driver.mydb.commit()
     return True
 
-def view_cast(filter)
+def view_cast(filter, condition):
+    if filter == '':
+        formula = cd.viewAll()
+        with driver.mydb.cursor() as cursor:
+            cursor.execute(formula)
+            result = cursor.fetchall()
+        return result
 
-    # im eepy, breaktime muna....
+    if filter == "Cast ID":
+        if not is_num(condition):
+            messagebox.showerror(title="Invalid input detected", message="Please input an integer")
+            return False
+
+        formula = cd.viewIDFilter()
+
+    elif filter == "Role Type":
+        if not condition:
+            messagebox.showerror(title="No input", message="Please make a selection")
+            return False
+
+        formula = cd.viewRoleTypeFilter()
+
+    with driver.mydb.cursor() as cursor:
+        cursor.execute(formula, (condtion,))
+        result = cursor.fetchall()
+
+    return result
+        
+
+
+    
 
 
 
