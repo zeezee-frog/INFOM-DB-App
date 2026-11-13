@@ -4,13 +4,24 @@ import tkinter as tk
 import re
 from datetime import datetime
 
+def get_movie(movieId):
+    if(movieId <= 0):
+        return False
+    elif(movieId > md.get_count()):
+        return False
+    else:
+        return md.get_movie(movieId)
+
+def get_attr(movieId):
+    movieId, title, relDate, prodStudio, budget, earnings, ageRating, runtime, genre = md.get_attr(movieId)
+    return movieId, title, relDate, prodStudio, budget, earnings, ageRating, runtime, genre #returns a tuple of the attributes of the movie with the given movieId
+
 def generate_movie_id(): #movie ID based on the current num of movies in the db
     all_movies = md.get_all()
     if not all_movies:
         return 1
     else:
-        max_id = max(movie['movieId'] for movie in all_movies)
-        return max_id + 1
+        return md.get_count() + 1
 
 def valid_date(date):
     if not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", date):
@@ -27,6 +38,15 @@ def valid_rating(rating):
 
 def get_all_movies():
     return md.get_all()
+
+def get_movies():
+    result = []
+    names =[]
+    result = md.get_all()
+    for movie in result:
+        names.append(movie[1])
+
+    return result, names
 
 def add_movie(title, relDate, prodStudio, budget, earnings, ageRating, runtime, genre):
     #title not allowes to be empty. MovieID is calculated
@@ -46,11 +66,11 @@ def add_movie(title, relDate, prodStudio, budget, earnings, ageRating, runtime, 
         return False
 
     #validate that budget, earnings, runtime are numbers
-    if budget.strip() and not budget.get().isdigit() or int(budget.get()) <= 0:
+    if budget.strip() and not budget.get().isdigit() or float(budget.get()) <= 0:
         tk.showerror("Input Error", "Budget must be a positive number.")
         return False
 
-    if earnings.strip() and not earnings.get().isdigit() or int(earnings.get()) <= 0:
+    if earnings.strip() and not earnings.get().isdigit() or float(earnings.get()) <= 0:
         tk.showerror("Input Error", "Earnings must be a positive number.")
         return False
 
@@ -61,8 +81,8 @@ def add_movie(title, relDate, prodStudio, budget, earnings, ageRating, runtime, 
     #setting ndef values
     rd = None if not relDate.strip() else relDate.get()
     ps = None if not prodStudio.strip() else prodStudio.get()
-    b = None if not budget.strip() else budget.get()
-    e = None if not earnings.strip() else earnings.get()
+    b = None if not float(budget.strip()) else float(budget.get())
+    e = None if not float(earnings.strip()) else float(earnings.get())
     ar = None if not ageRating.strip() else ageRating.get()
     r = None if not runtime.strip() else runtime.get()
     g = None if not genre.strip() else genre.get()
@@ -81,11 +101,11 @@ def update_movie(movieId, title, relDate, prodStudio, budget, earnings, ageRatin
         tk.showerror("Input Error", "Invalid release date format. Please use YYYY-MM-DD.")
         return False
 
-    if budget.strip() and not budget.get().isdigit() or int(budget.get()) <= 0:
+    if budget.strip() and not budget.get().isdigit() or float(budget.get()) <= 0:
         tk.showerror("Input Error", "Budget must be a positive number.")
         return False
 
-    if earnings.strip() and not earnings.get().isdigit() or int(earnings.get()) <= 0:
+    if earnings.strip() and not earnings.get().isdigit() or float(earnings.get()) <= 0:
         tk.showerror("Input Error", "Earnings must be a positive number.")
         return False
 
@@ -108,6 +128,7 @@ def delete_movie(movieId):
     md.delete_movie(movieId)
     return True
 
+#remove
 def view_movie(filter, condition):
     if filter == "":
         return md.get_all()
@@ -126,3 +147,9 @@ def view_movie(filter, condition):
             tk.showerror("Input Error", "Genre cannot be empty.")
             return False
         return md.filter_by_genre(condition) #condition is the genre
+
+def get_AgeRating(choice):
+    if valid_rating(choice):
+        return md.filter_by_ageRating(choice)
+    else:
+        return None
