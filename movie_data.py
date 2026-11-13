@@ -13,6 +13,11 @@ mydb = mysql.connector.connect(
 
 mycursor = mydb.cursor()
 
+def get_count(): #gets the total count of movies
+    mycursor.execute("SELECT COUNT(*) FROM Movies")
+    result = mycursor.fetchone()[0]
+    return result
+
 #FUNCTIONS
 
 def add_movie(movieId, title, relDate, prodStudio, budget, earnings, ageRating, runtime, genre):
