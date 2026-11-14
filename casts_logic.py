@@ -122,10 +122,10 @@ def add_cast(movieID, actorID, character, roleType):
     return True
 
 def get_cast(cast_id):
-    cast = data.fetch_cast(cast_id)
+    cast = cd.fetch_cast(cast_id)
     return cast
 
-def update_cast(castID, moveiID, actorID, character, roleType):
+def update_cast(castID, movieID, actorID, character, roleType):
     if not has_id(castID):
         messagebox.showerror(title="Missing ID", message="Please choose a Cast Record from the dropdown list")
         return False
@@ -136,7 +136,7 @@ def update_cast(castID, moveiID, actorID, character, roleType):
 
     curMovie, curActor, curCharacter, curType = current
 
-    updMovie = curMovie if not has_id(movieID) else MovieID
+    updMovie = curMovie if not has_id(movieID) else movieID
     updActor = curActor if not has_id(actorID) else actorID
     updCharacter = curCharacter if not character.get().strip() else character.get().strip()
     updType = curType if roleType.get() == '' else roleType.get()
@@ -146,7 +146,7 @@ def update_cast(castID, moveiID, actorID, character, roleType):
         return False
 
     formula = cd.update_cast()
-    updRecord = (updMovie, updActor, updCharacter, updType, CastID)
+    updRecord = (updMovie, updActor, updCharacter, updType, castID)
 
     with driver.mydb.cursor() as cursor:
         cursor.execute(formula, updRecord)
@@ -192,7 +192,7 @@ def view_cast(filter, condition):
         formula = cd.viewRoleTypeFilter()
 
     with driver.mydb.cursor() as cursor:
-        cursor.execute(formula, (condtion,))
+        cursor.execute(formula, (condition,))
         result = cursor.fetchall()
 
     return result
