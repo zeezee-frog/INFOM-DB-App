@@ -6,6 +6,23 @@ import cast_logic as c
 
 role_types = ["Leading", "Supporting", "Cameo"]
 
+def show_attributes(listbox, castID):
+    listbox.delete(0, tk.END)
+    cID, movie, actor, role, roleType = c.get_attributes(castID)
+
+    listbox.insert(tk.END, f"ID: {cID}")
+    listbox.insert(tk.END, f"Movie: {movie}")
+    listbox.insert(tk.END, f"Actor: {actor}")
+    listbox.insert(tk.END, f"Character Name: {role}")
+    listbox.insert(tk.END, f"Role Type: {roleType}")
+
+def selected_id(drop, records):
+    index = drop.current()
+
+    if index == -1:
+        return None
+    return records[index][0]
+
 def casts_main_menu(frame):
     driver.clear_frame(frame)
 
@@ -45,8 +62,8 @@ def casts_add_menu(frame):
     # Character Name Layout
     text_character = tk.Label(frame, text="Character Name", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
     text_character.place(relx=0.13, rely=0.56)
-    character_drop = ttk.Combobox(frame, values=movies, font=("Futura", 25, 'bold'), state='readonly')
-    character_drop.place(relx=0.133, rely=0.63, relwidth=0.3, height=50)
+    character = ttk.Combobox(frame, values=movies, font=("Futura", 25, 'bold'), state='readonly')
+    character.place(relx=0.133, rely=0.63, relwidth=0.3, height=50)
 
     # Role Type Layout
     text_type = tk.Label(frame, text="Role Type", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
@@ -77,9 +94,9 @@ def casts_update_menu(frame):
     records, casts = c.get_casts()
     movie_records, movies = c.get_movies()
     actor_records, actors = c.get_actors()
-    update_ID = none
+    update_ID = None
 
-    def select_casts(event):
+    def select_cast(event):
         index = id_drop.current()
         castID = records[index][0]
         nonlocal update_ID
@@ -151,49 +168,49 @@ def casts_update_menu(frame):
     back.place(relx=0.25, rely = 0.90, anchor="center", relwidth=0.40, height=75)
     update.place(relx=0.76, rely=0.90, anchor="center", relwidth=0.39, height=75)
 
-    def casts_delete_menu(frame):
-        driver.clear_frame(frame)
+def casts_delete_menu(frame):
+    driver.clear_frame(frame)
 
-        text=tk.Label(frame, text="Casts Records (Delete)", background="#f7eed5", font=("Futura", 50, 'bold'), foreground="#c7b332")
-        text.place(relx=0.50, rely=0.13, anchor="center")
+    text=tk.Label(frame, text="Casts Records (Delete)", background="#f7eed5", font=("Futura", 50, 'bold'), foreground="#c7b332")
+    text.place(relx=0.50, rely=0.13, anchor="center")
 
+    records, casts = c.get_casts()
+    deleteID = None
+
+    def select_cast(event):
+        index = id_drop.current()
+        castID = records[index][0]
+        nonlocal deleteID
+        deleteID = castID
+        show_attributes(features, castID)
+
+    def delete_record_connect():
+        nonlocal deleteID, records, casts
+
+        if not c.delete_cast(deleteID):
+            return
+        features.delete(0, tk.END)
         records, casts = c.get_casts()
         deleteID = None
 
-        def select_cast(event):
-            index = id_drop.current()
-            castID = records[index][0]
-            nonlocal deleteID
-            deleteID = castID
-            show_attributes(features, castID)
+        id_drop['values'] = casts
+        id_drop.set('')
 
-        def delete_record_connect():
-            nonlocal deleteID, records, casts
+    text_id = tk.Label(frame, text="Choose a Cast Record", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
+    text_id.place(relx=0.07, rely=0.2)
+    id_drop = ttk.Combobox(frame, values=casts, font=("Futura", 20, 'bold'), state='readonly')
+    id_drop.bind("<<ComboboxSelected>>", select_cast)
+    id_drop.place(relx=0.07, rely=0.27, relwidth=0.40, height=35)
 
-            if not c.delete_cast(deleteID):
-                return
-            features.delete(0, tk.END)
-            records, casts = c.get_casts()
-            deleteID = None
+    text_features = tk.Label(frame, text="Current Attributes", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
+    text_features.place(relx=0.53, rely=0.2)
+    features = tk.Listbox(frame, font=("Futura", 20, 'bold'))
+    features.place(relx=0.53, rely=0.27, relwidth=0.403, relheight=0.47)
 
-            id_drop['values'] = casts
-            id_drop.set('')
-
-        text_id = tk.Label(frame, text="Choose a Cast Record", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
-        text_id.place(relx=0.07, rely=0.2)
-        id_drop = ttk.Combobox(frame, values=casts, font=("Futura", 20, 'bold'), state='readonly')
-        id_drop.bind("<<ComboboxSelected>>", select_cast)
-        id_drop.place(relx=0.07, rely=0.27, relwidth=0.40, height=35)
-
-        text_features = tk.Label(frame, text="Current Attributes", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
-        text_features.place(relx=0.53, rely=0.2)
-        features = tk.Listbox(frame, font=("Futura", 20, 'bold'))
-        features.place(relx=0.53, rely=0.27, relwidth=0.403, relheight=0.47)
-
-        back = tk.Button(frame, text="Back", font=("Futura", 30, 'bold'), fg='#7a7a78', activeforeground='#d1c92a', command=lambda: casts_main_menu(frame=frame))
-        delete = tk.Button(frame, text="Delete Record", font=("Futura", 30, 'bold'), fg='#7a7a78', activeforeground='#d1c92a', command=delete_record_connect)
-        back.place(relx=0.25, rely=0.90, anchor="center", relwidth=0.40, height=75)
-        delete.place(relx=0.76, rely=0.90, anchor="center", relwidth=0.39, height=75)
+    back = tk.Button(frame, text="Back", font=("Futura", 30, 'bold'), fg='#7a7a78', activeforeground='#d1c92a', command=lambda: casts_main_menu(frame=frame))
+    delete = tk.Button(frame, text="Delete Record", font=("Futura", 30, 'bold'), fg='#7a7a78', activeforeground='#d1c92a', command=delete_record_connect)
+    back.place(relx=0.25, rely=0.90, anchor="center", relwidth=0.40, height=75)
+    delete.place(relx=0.76, rely=0.90, anchor="center", relwidth=0.39, height=75)
 
 def casts_view_menu(frame):
     driver.clear_frame(frame)
@@ -204,7 +221,7 @@ def casts_view_menu(frame):
     filters = ["Cast ID", "Role Type"]
     filter_field = None
 
-    def select_filer(event):
+    def select_filter(event):
         filter_choice = filter_drop.get()
         filter_view(filter_choice)
 
@@ -216,7 +233,7 @@ def casts_view_menu(frame):
             text_castID = tk.Label(filter_frame, text="Cast ID", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
             text_castID.place(relx=0.06, rely=0.1)
             castID=tk.Entry(filter_frame, font=("Futura", 13, 'bold'))
-            castId.place(relx=0.0063, rely=0.27, relwidth=0.50, height=30)
+            castID.place(relx=0.0063, rely=0.27, relwidth=0.50, height=30)
 
             filter_field=castID
 
@@ -228,69 +245,72 @@ def casts_view_menu(frame):
 
             filter_field=type_drop
 
-        def view_action():
-            if filter_field is None:
-                view_record_connect(records, filter_drop.get())
-            else:
-                condition = filter_field.get().strip()
-                view_record_connect(records, filter_drop.get(), condition)
+    def view_action():
+        if filter_field is None:
+            view_record_connect(records, filter_drop.get())
+        else:
+            condition = filter_field.get().strip()
+            view_record_connect(records, filter_drop.get(), condition)
 
-        def clear_action():
-            nonlocal filter_field
-            filter_field = None
-            remove_filter(filter_frame, filter_drop)
+    def clear_action():
+        nonlocal filter_field
+        filter_field = None
+        remove_filter(filter_frame, filter_drop)
 
-        text_filter = tk.Label(frame, text="Choose a Filter", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
-        text_filter.place(relx=0.03, rely=0.2)
-        filter_drop = ttk.Combobox(frame, values=filters, font=("Futura", 13, 'bold'), state='readonly')
-        filter_drop.set('')
-        filter_drop.bind("<<ComboboxSelected>>", select_filter)
-        filter_drop.place(relx=0.03, rely=0.27, relwidth=0.24, height=30)
+    text_filter = tk.Label(frame, text="Choose a Filter", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
+    text_filter.place(relx=0.03, rely=0.2)
+    filter_drop = ttk.Combobox(frame, values=filters, font=("Futura", 13, 'bold'), state='readonly')
+    filter_drop.set('')
+    filter_drop.bind("<<ComboboxSelected>>", select_filter)
+    filter_drop.place(relx=0.03, rely=0.27, relwidth=0.24, height=30)
 
-        filter_frame = tk.Frame(frame, background="#f7eed5")
-        filter_frame.place(relx=0.0, rely=0.33, relwidth=0.50, relheight=0.40)
+    filter_frame = tk.Frame(frame, background="#f7eed5")
+    filter_frame.place(relx=0.0, rely=0.33, relwidth=0.50, relheight=0.40)
 
-        text_records = tk.Label(frame, text="records", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
-        text_records.place(relx=0.59, rely=0.2)
-        table_frame = tk.Frame(frame, background="black")
-        table_frame(relx=0.34, rely=0.27, relwidth=0.63, relheight=0.50)
+    text_records = tk.Label(frame, text="records", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
+    text_records.place(relx=0.59, rely=0.2)
+    table_frame = tk.Frame(frame, background="black")
+    table_frame(relx=0.34, rely=0.27, relwidth=0.63, relheight=0.50)
 
-        records = ttk.Treeview(table_frame, columns=('id', 'movie', 'actor', 'character', 'type'), show='headings')
-        records.heading('id', text="CastID")
-        records.heading('movie', text = "Movie")
-        records.heading('actor', text="Actor / Actress")
-        records.heading('character', text = "Character Name")
-        records.heading('type', text="Role Type")
-        records.column('id', width = 60)
-        records.column('movie', width=180)
-        records.column('actor', width = 160)
-        records.column('character', width=150)
-        records.column('type', width = 100)
-        records.place(relx=0, rely=0, relwidth=1, relheight=1)
+    records = ttk.Treeview(table_frame, columns=('id', 'movie', 'actor', 'character', 'type'), show='headings')
+    records.heading('id', text="CastID")
+    records.heading('movie', text = "Movie")
+    records.heading('actor', text="Actor / Actress")
+    records.heading('character', text = "Character Name")
+    records.heading('type', text="Role Type")
+    records.column('id', width = 60)
+    records.column('movie', width=180)
+    records.column('actor', width = 160)
+    records.column('character', width=150)
+    records.column('type', width = 100)
+    records.place(relx=0, rely=0, relwidth=1, relheight=1)
 
-        x_scroll = ttk.Scrobllbar(table_frame, orient="horizontal", command = records.xview)
-        x_scroll.pack(side="bottom", fill="x")
-        y_scroll = ttk.Scrollbar(table_frame, orient="vertical", command=records.yview)
-        y_scroll.pack(side="right", fill="y")
-        records.configure(xscrollcommand=x_scroll.set, yscrollcommand = y_scroll.set)
+    x_scroll = ttk.Scrobllbar(table_frame, orient="horizontal", command = records.xview)
+    x_scroll.pack(side="bottom", fill="x")
+    y_scroll = ttk.Scrollbar(table_frame, orient="vertical", command=records.yview)
+    y_scroll.pack(side="right", fill="y")
+    records.configure(xscrollcommand=x_scroll.set, yscrollcommand = y_scroll.set)
 
-        clear = tk.Button(frame, text="Clear Filter", font=("Futura", 15, 'bold'), fg='#7a7a78', activeforeground="#d1c92a", command=clear_action)
-        back = tk.Button(frame, text="Back", font=("Futura", 30, 'bold'), fg='#7a7a78', activeforeground='#d1c92a', command=lambda: casts_main_menu(frame=frame))
-        view = tk.Button(frame, text="View", font=("Futura", 30, 'bold'), fg='#7a7a78', activeforeground='#d1c92a', command=view_action)
-        clear.place(relx=0.15, rely=0.73, anchor="center", relwidth=0.13, height=38)
-        back.place(relx=0.25, rely=0.90, anchor="center", relwidth= 0.40, height=75)
-        view.place(relx=0.76, rely=0.90, anchor="center", relwidth=0.39, height=75)
+    clear = tk.Button(frame, text="Clear Filter", font=("Futura", 15, 'bold'), fg='#7a7a78', activeforeground="#d1c92a", command=clear_action)
+    back = tk.Button(frame, text="Back", font=("Futura", 30, 'bold'), fg='#7a7a78', activeforeground='#d1c92a', command=lambda: casts_main_menu(frame=frame))
+    view = tk.Button(frame, text="View", font=("Futura", 30, 'bold'), fg='#7a7a78', activeforeground='#d1c92a', command=view_action)
+    clear.place(relx=0.15, rely=0.73, anchor="center", relwidth=0.13, height=38)
+    back.place(relx=0.25, rely=0.90, anchor="center", relwidth= 0.40, height=75)
+    view.place(relx=0.76, rely=0.90, anchor="center", relwidth=0.39, height=75)
 
-        def remove_filter(filter_frame, drop_down):
-            driver.clear_frame(filter_frame)
-            drop_down.set('')
+def remove_filter(filter_frame, drop_down):
+    driver.clear_frame(filter_frame)
+    drop_down.set('')
 
-        def view_record_connect(table, filter_val, condition=None):
-            records = c.view_cast(filter_val, condition)
+def view_record_connect(table, filter_val, condition=None):
+    records = c.view_cast(filter_val, condition)
 
-        if records is False:
-            return
-        table.delete(*table.get_children())
+    if records is False:
+        return
+    table.delete(*table.get_children())
 
-        for record in records:
-            table.insert('', tk.END, values=record)
+    for record in records:
+        table.insert('', tk.END, values=record)
+
+
+
