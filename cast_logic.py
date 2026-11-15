@@ -72,27 +72,14 @@ def has_choice(input):
     return True
 
 def check_duplicate(movieID, actorID, castID = 0):
-    with driver.mydb,cursor() as cursor:
+    with driver.mydb.cursor() as cursor:
         cursor.execute(cd.checkDuplicate(), (movieID, actorID, castID))
         found = cursor.fetchone()
     return found is not None
 
-ROLE_TYPES = ["Leading", "Supporting", "Cameo"]
-
-class CastError(Exception):
-    """A user problem detected..."""
-
-def _id(value, label):
-    if isinstance(value, int):
-        return value
-    try:
-        return int(str(value).strip().split(" ")[0])
-    except ValueError:
-        raise CastError("Please choose a {label}")
-
 def add_cast(movieID, actorID, character, roleType):
     if not has_id(movieID):
-        messagebox.showerror(title = "Missing Movie Error", message = "PLease choose a movie from the dropdown list")
+        messagebox.showerror(title = "Missing Movie Error", message = "Please choose a movie from the dropdown list")
         return False
 
     if not has_id(actorID):
@@ -120,10 +107,6 @@ def add_cast(movieID, actorID, character, roleType):
 
     driver.mydb.commit()
     return True
-
-def get_cast(cast_id):
-    cast = cd.fetch_cast(cast_id)
-    return cast
 
 def update_cast(castID, movieID, actorID, character, roleType):
     if not has_id(castID):
