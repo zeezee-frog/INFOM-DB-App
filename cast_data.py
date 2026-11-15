@@ -25,7 +25,7 @@ def getCastAttributes():
     return """ SELECT c.CastID, m.Title, a.Name, c.CharacterName, c.RoleType
                FROM Casts c
                LEFT JOIN Movies m ON m.MovieID = c.MovieID
-               LEFT JOIN Actors a ON a.Actor ID = c.ActorID
+               LEFT JOIN Actors a ON a.ActorID = c.ActorID
                WHERE c.CastID = %s
         """
 
@@ -43,13 +43,13 @@ def checkDuplicate():
               AND CastID <> %s
         """
 
-def insert_cast(movie_id, actor_id, character_role, role_type):
+def addCast():
     return """INSERT INTO Casts (MovieID, ActorID, CharacterName, RoleType) 
               VALUES (%s, %s, %s, %s)
         """
  
 
-def update_cast(cast_id, movie_id, actor_id, character_role, role_type):
+def updateCast():
     return """UPDATE Casts 
                     SET MovieID = %s,
                     ActorID = %s,
@@ -58,7 +58,7 @@ def update_cast(cast_id, movie_id, actor_id, character_role, role_type):
                     WHERE CastID = %s
         """
 
-def delete_cast(cast_id):
+def deleteCast():
     return """DELETE FROM Casts 
               WHERE CastID = %s
         """
