@@ -26,7 +26,7 @@ def selected_id(drop, records):
 def casts_main_menu(frame):
     driver.clear_frame(frame)
 
-    text = tk.Label(frame, text="Cast Records", backgrounds="#f7eed5", font=("Futura", 75, 'bold'), foreground = "#c7b332")
+    text = tk.Label(frame, text="Cast Records", background="#f7eed5", font=("Futura", 75, 'bold'), foreground = "#c7b332")
     add = tk.Button(frame, text="Add Record", font = ("Futura", 30, 'bold'), fg='#7a7a78', activeforeground='#d1c92a', command=lambda: casts_add_menu(frame=frame))
     update = tk.Button(frame, text="Update Record", font=("Futura", 30, 'bold'), fg='#7a7a78', activeforeground='#d1c92a', command=lambda: casts_update_menu(frame=frame))
     delete = tk.Button(frame, text="Delete Record", font=("Futura", 30, 'bold'), fg='#7a7a78', activeforeground='#d1c92a', command=lambda:casts_delete_menu(frame=frame))
@@ -55,20 +55,20 @@ def casts_add_menu(frame):
 
     # Actor Layout
     text_actor = tk.Label(frame, text="Actor / Actress", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
-    text_movie.place(relx=0.13, rely=0.38)
-    actor_drop = ttk.Combobox(frame, values=movies, font=("Futura", 25, 'bold'), state='readonly')
+    text_actor.place(relx=0.13, rely=0.38)
+    actor_drop = ttk.Combobox(frame, values=actors, font=("Futura", 25, 'bold'), state='readonly')
     actor_drop.place(relx=0.133, rely=0.45, relwidth=0.73, height=50)
 
     # Character Name Layout
     text_character = tk.Label(frame, text="Character Name", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
     text_character.place(relx=0.13, rely=0.56)
-    character = ttk.Combobox(frame, values=movies, font=("Futura", 25, 'bold'), state='readonly')
+    character = ttk.Combobox(frame, font=("Futura", 25, 'bold'))
     character.place(relx=0.133, rely=0.63, relwidth=0.3, height=50)
 
     # Role Type Layout
     text_type = tk.Label(frame, text="Role Type", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
     text_type.place(relx=0.57, rely=0.56)
-    type_drop = ttk.Combobox(frame, values=movies, font=("Futura", 25, 'bold'), state='readonly')
+    type_drop = ttk.Combobox(frame, values=role_types, font=("Futura", 25, 'bold'), state='readonly')
     type_drop.place(relx=0.57, rely=0.63, relwidth=0.29, height=50)
 
     back = tk.Button(frame, text="Back", font=("Futura", 30, 'bold'), fg='#7a7a78', activeforeground="#d1c92a", command=lambda:casts_main_menu(frame=frame))
@@ -150,8 +150,8 @@ def casts_update_menu(frame):
     actor_drop.set('')
     actor_drop.place(relx=0.584, rely=0.39, relwidth=0.35, height=35)
 
-    # Character Role field layout
-    text_character=tk.Label(frame, text="Character Role", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
+    # Character Name field layout
+    text_character=tk.Label(frame, text="Character Name", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
     text_character.place(relx=0.58, rely=0.44)
     character = ttk.Entry(frame, font=("Futura", 20, 'bold'))
     character.place(relx=0.584, rely=0.51, relwidth=0.35, height=35)
@@ -164,7 +164,7 @@ def casts_update_menu(frame):
     type_drop.place(relx=0.584, rely=0.63, relwidth=0.35, height=35)
 
     back = tk.Button(frame, text="Back", font=("Futura", 30, 'bold'), fg='#7a7a78', activeforeground="#d1c92a", command=lambda:casts_main_menu(frame=frame))
-    update = tk.Button(frame, text="Update Record", font=("Futura", 30, 'bold'), fg='#7a7a78', activeforeground="#d1c92a", command=lambda:update_record_connect(movie_drop, movie_records, actor_drop, actor_records, character, type_drop))
+    update = tk.Button(frame, text="Update Record", font=("Futura", 30, 'bold'), fg='#7a7a78', activeforeground="#d1c92a", command=update_record_connect)
     back.place(relx=0.25, rely = 0.90, anchor="center", relwidth=0.40, height=75)
     update.place(relx=0.76, rely=0.90, anchor="center", relwidth=0.39, height=75)
 
@@ -238,7 +238,7 @@ def casts_view_menu(frame):
             filter_field=castID
 
         elif (filter_val=="Role Type"):
-            text_type=tk.Label(filter_frame, text="Role Type", background="#f7eed5", foreground="#c7332", font=("Futura", 30, 'bold'))
+            text_type=tk.Label(filter_frame, text="Role Type", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
             text_type.place(relx=0.06, rely=0.10)
             type_drop=ttk.Combobox(filter_frame, values=role_types, font = ("Futura", 13, 'bold'), state='readonly')
             type_drop.place(relx=0.063, rely=0.27, relwidth=0.50, height=30)
@@ -270,7 +270,7 @@ def casts_view_menu(frame):
     text_records = tk.Label(frame, text="records", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
     text_records.place(relx=0.59, rely=0.2)
     table_frame = tk.Frame(frame, background="black")
-    table_frame(relx=0.34, rely=0.27, relwidth=0.63, relheight=0.50)
+    table_frame.place(relx=0.34, rely=0.27, relwidth=0.63, relheight=0.50)
 
     records = ttk.Treeview(table_frame, columns=('id', 'movie', 'actor', 'character', 'type'), show='headings')
     records.heading('id', text="CastID")
@@ -285,7 +285,7 @@ def casts_view_menu(frame):
     records.column('type', width = 100)
     records.place(relx=0, rely=0, relwidth=1, relheight=1)
 
-    x_scroll = ttk.Scrobllbar(table_frame, orient="horizontal", command = records.xview)
+    x_scroll = ttk.Scrollbar(table_frame, orient="horizontal", command = records.xview)
     x_scroll.pack(side="bottom", fill="x")
     y_scroll = ttk.Scrollbar(table_frame, orient="vertical", command=records.yview)
     y_scroll.pack(side="right", fill="y")
