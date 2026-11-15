@@ -1,70 +1,89 @@
-import mysql.connector
-import os
-from dotenv import load_dotenv
 
-load_dotenv()
 
-mydb = mysql.connector.connect(
-    host = os.getenv("DB_HOST", "localhost"),
-    user = os.getenv("DB_USER", "root"),
-    password = os.getenv("DB_PASSWORD", ""),
-    database = os.getenv("DB_NAME", "letterboxd"),
-    autocommit = True
-)
 
-mycursor = mydb.cursor()
+def getAll():
+    return """SELECT c.CastID, CONCAT(m.Title, " - ", a.Name)
+              FROM Casts c
+              LEFT JOIN Movies m ON m.MovieID = c.MovieID
+              LEFT JOIN Actors a ON a.ActorID = c.ActorID
+              ORDER BY m.Title, a.Name
+        """
 
-def insert_cast(movie_id, actor_id, character_role, role_type):
-    sqlFormula = """INSERT INTO Casts (MovieID, ActorID, CharacterRole, RoleType) 
-                    VALUES (%s, %s, %s, %s)"""
-    mycursor.execute(sqlFormula, (movie_id, actor_id, character_role, role_type))
-    return mycursor.lastrowid
+def getMovies():
+    return """ SELECT MovieID, Title
+               FROM Movies
+               ORDER BY Title
+        """
 
-def update_cast(cast_id, movie_id, actor_id, character_role, role_type):
-    sqlFormula = """UPDATE Casts 
+def getActors():
+    return """ SELECT ActorID, Name
+               FROM Actors
+               ORDER BY Name
+        """
+
+def getCastAttributes():
+    return """ SELECT c.CastID, m.Title, a.Name, c.CharacterName, c.RoleType
+               FROM Casts c
+               LEFT JOIN Movies m ON m.MovieID = c.MovieID
+               LEFT JOIN Actors a ON a.ActorID = c.ActorID
+               WHERE c.CastID = %s
+        """
+
+def getCurrAttributes():
+    return """SELECT MovieID, ActorID, CharacterName, RoleType
+              FROM Casts 
+              WHERE CastID = %s
+        """
+
+def checkDuplicate():
+    return """SELECT CastID
+              FROM Casts
+              WHERE MovieID = %s 
+              AND ActorID = %s 
+              AND CastID <> %s
+        """
+
+def addCast(movie_id, actor_id, character_role, role_type):
+    return """INSERT INTO Casts (MovieID, ActorID, CharacterName, RoleType) 
+              VALUES (%s, %s, %s, %s)
+        """
+ 
+
+def updateCast(cast_id, movie_id, actor_id, character_role, role_type):
+    return """UPDATE Casts 
                     SET MovieID = %s,
                     ActorID = %s,
-                    CharacterRole = %s,
+                    CharacterName = %s,
                     RoleType = %s
                     WHERE CastID = %s
         """
-    mycursor.execute(sqlFormula, (movie_id, actor_id, character_role, role_type, cast_id))
 
-def delete_cast(cast_id):
-    sqlFormula = """DELETE FROM Casts 
-                    WHERE CastID = %s"""
-    mycursor.execute(sqlFormula, (cast_id,))
-
-def fetch_cast(cast_id):
-    sqlFormula = """SELECT c.CastID, c.MovieID, m.Title, c.ActorID, a.Name AS ActorName, 
-                c.CharacterRole, c.RoleType
-                FROM Casts c
-                LEFT JOIN Movies m ON m.MovieID = c.MovieID
-                LEFT JOIN Actors a ON a.ActorID = c.ActorID
-                WHERE c.CastID = %s
+def deleteCast(cast_id):
+    return """DELETE FROM Casts 
+              WHERE CastID = %s
         """
-    mycursor.execute(sqlFormula, (cast_id,))
-    mycursor.fetchone()
 
-def fetch_all_casts():
-    sqlFormula = """SELECT c.CastID, c.MovieID, m.Title, c.ActorID, a.Name AS ActorName, 
-                c.CharacterRole, c.RoleType
-                FROM Casts c
-                LEFT JOIN Movies m ON m.MovieID = c.MovieID
-                LEFT JOIN Actors a ON a.ActorID = c.ActorID
-                ORDER BY m.Title, a.Name
+def viewAll():
+    return """SELECT c.CastID, m.Title, a.Name, c.CharacterName, c.RoleType
+              FROM Casts c
+              LEFT JOIN Movies m ON m.MovieID = c.MovieID
+              LEFT JOIN Actors a ON a.ActorID = c.ActorID
+              ORDER BY m.Title, a.Name
         """
-    mycursor.execute(sqlFormula)
-    return mycursor.fetchall()
 
-def fetch_via_role(role_type):
-    sqlFormula = """SELECT c.CastID, c.MovieID, m.Title, c.ActorID, a.Name AS ActorName, 
-                c.CharacterRole, c.RoleType
-                FROM Casts c
-                LEFT JOIN Movies m ON m.MovieID = c.MovieID
-                LEFT JOIN Actors a ON a.ActorID = c.ActorID
-                WHERE c.RoleType = %s
-                ORDER BY m.Title, a.Name
+def viewIDFilter():
+    return """SELECT c.CastID, m.Title, a.Name, c.CharacterName, c.RoleType
+              FROM Casts c
+              LEFT JOIN Movies m ON m.MovieID = c.MovieID
+              LEFT JOIN Actors a ON a.ActorID = c.ActorID
+              WHERE c.CastID = %s
         """
-    mycursor.execute(sqlFormula, (role_type,))
-    return mycursor.fetchall()
+
+def viewRoleTypeFilter():
+    return """SELECT c.CastID, m.Title, a.Name, c.CharacterName, c.RoleType
+              FROM Casts c
+              LEFT JOIN Movies m ON m.MovieID = c.MovieID
+              LEFT JOIN Actors a ON a.ActorID = c.ActorID
+              WHERE c.RoleType = %s
+              ORDER BY m.Title, a.Name
+        """
