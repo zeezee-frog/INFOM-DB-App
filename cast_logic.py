@@ -128,7 +128,7 @@ def update_cast(castID, movieID, actorID, character, roleType):
         messagebox.showerror(title="Duplicate Cast Detected", message="This actor/actress is already in the cast of the movie")
         return False
 
-    formula = cd.update_cast()
+    formula = cd.updateCast()
     updRecord = (updMovie, updActor, updCharacter, updType, castID)
 
     with driver.mydb.cursor() as cursor:
