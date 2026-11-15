@@ -1,5 +1,6 @@
 import tkinter as tk
 from tkinter import ttk
+from tkinter import messagebox
 import driver as driver
 import main_menu as m
 import cast_logic as c
@@ -76,15 +77,19 @@ def casts_add_menu(frame):
     back.place(relx=0.25, rely = 0.9, anchor="center", relwidth=0.40, height=75)
     add.place(relx=0.76, rely=0.9, anchor="center", relwidth=0.39, height=75)
 
-    def add_record_connect(movie_drop, movie_records, actor_drop, actor_records, character, role_type):
-        movieID = selected_id(movie_drop, movie_records)
-        actorID = selected_id(actor_drop, actor_records)
-        if not c.add_cast(movieID, actorID, character, role_type):
-            return
-        movie_drop.set('')
-        actor_drop.set('')
-        character.delete(0, tk.END)
-        role_type.set('')
+# 2. Connector Function for GUI and Add Logic
+def add_record_connect(name, nationality, birth, gender):
+    if not a.add_actor(name, nationality, birth, gender):
+        return    
+    
+    # Clears the fields in the GUI
+    name.delete(0, tk.END)
+    nationality.delete(0, tk.END)
+    birth.delete(0, tk.END)
+    gender.set('')
+
+    messagebox.showinfo(message="Successfully added new Actor Record")
+
 
 def casts_update_menu(frame):
     driver.clear_frame(frame)
@@ -121,10 +126,29 @@ def casts_update_menu(frame):
 
         records, casts = c.get_casts()
 
-        id_drop['values'] = casts
+    # 2. Inner Connector Function for GUI and Update Logic
+    def update_record_connect(actID, name, nationality, birth, gender, drop, listbox):
+        if not a.update_actor(actID, name, nationality, birth, gender):
+            return
+
+        nonlocal records, actors
+        
+        # Clears all input
+        name.delete(0, tk.END)
+        nationality.delete(0, tk.END)
+        birth.delete(0, tk.END)
+        gender.set('')
+        drop.set('')
+        listbox.delete(0, tk.END)
+
+        records, actors = a.get_actors()
+
+        id_drop['values'] = actors
         id_drop.set('')
 
-    text_id = tk.Label(frame, text="Choose a Cast Record", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
+        messagebox.showinfo(message="Successfully updated the Actor Record")
+
+    text_id = tk.Label(frame, text="Choose an Actor", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
     text_id.place(relx=0.07, rely=0.2)
     id_drop = ttk.Combobox(frame, values=casts, font=("Futura", 20, 'bold'), state='readonly')
     id_drop.bind("<<ComboboxSelected>>", select_cast)
@@ -134,45 +158,40 @@ def casts_update_menu(frame):
     text_features = tk.Label(frame, text="Current Attributes", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
     text_features.place(relx=0.07, rely=0.35)
     features = tk.Listbox(frame, font=("Futura", 20, 'bold'))
-    features.place(relx=0.07, rely=0.42, relwidth=0.40, relheight=0.38)
+    features.place(relx=0.07, rely=0.42, relwidth=0.4, relheight=0.38)
 
-    # Movie field layout
-    text_movie=tk.Label(frame, text="Movie", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
-    text_movie.place(relx=0.58, rely=0.2)
-    movie_drop = ttk.Combobox(frame, values=movies, font=("Futura", 20, 'bold'), state='readonly')
-    movie_drop.set('')
-    movie_drop.place(relx=0.584, rely=0.27, relwidth=0.35, height=35)
+    # Name entry field layout
+    text_name = tk.Label(frame, text="Name", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
+    text_name.place(relx=0.58, rely=0.2)
+    name = tk.Entry(frame, font=("Futura", 20, 'bold'))
+    name.place(relx=0.584, rely=0.27, relwidth=.35, height=35)
 
-    # Actor field layout
-    text_actor=tk.Label(frame, text="Actor or Actress", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
-    text_actor.place(relx=0.58, rely=0.32)
-    actor_drop = ttk.Combobox(frame, values=actors, font=("Futura", 20, 'bold'), state='readonly')
-    actor_drop.set('')
-    actor_drop.place(relx=0.584, rely=0.39, relwidth=0.35, height=35)
+    # Nationality field layout
+    text_nationality = tk.Label(frame, text="Nationality", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
+    text_nationality.place(relx=0.58, rely=0.32)
+    nationality = tk.Entry(frame, font=("Futura", 20, 'bold'))
+    nationality.place(relx=0.584, rely=0.39, relwidth=.35, height=35)
 
-    # Character Name field layout
-    text_character=tk.Label(frame, text="Character Name", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
-    text_character.place(relx=0.58, rely=0.44)
-    character = ttk.Entry(frame, font=("Futura", 20, 'bold'))
-    character.place(relx=0.584, rely=0.51, relwidth=0.35, height=35)
+    # Birth Date field layout
+    text_birth = tk.Label(frame, text="Birth Date (YYYY-MM-DD)", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
+    text_birth.place(relx=0.58, rely=0.44)
+    birth = tk.Entry(frame, font=("Futura", 20, 'bold'))
+    birth.place(relx=0.584, rely=0.51, relwidth=.35, height=35)
 
-    # Role Type field layout
-    text_type=tk.Label(frame, text="Role Type", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
-    text_type.place(relx=0.58, rely=0.56)
-    type_drop = ttk.Combobox(frame, values=role_types, font=("Futura", 20, 'bold'), state='readonly')
-    type_drop.set('')
-    type_drop.place(relx=0.584, rely=0.63, relwidth=0.35, height=35)
+    # Gender field layout
+    genders = ["M", "F"]
+    text_gender = tk.Label(frame, text="Gender", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
+    text_gender.place(relx=0.58, rely=0.56)
+    gender_drop = ttk.Combobox(frame, values=genders, font=("Futura", 20, 'bold'), state='readonly')
+    gender_drop.set('')
+    gender_drop.place(relx=0.584, rely=0.63, relwidth=.35, height=35)
 
-    back = tk.Button(frame, text="Back", font=("Futura", 30, 'bold'), fg='#7a7a78', activeforeground="#d1c92a", command=lambda:casts_main_menu(frame=frame))
-    update = tk.Button(frame, text="Update Record", font=("Futura", 30, 'bold'), fg='#7a7a78', activeforeground="#d1c92a", command=update_record_connect)
-    back.place(relx=0.25, rely = 0.90, anchor="center", relwidth=0.40, height=75)
-    update.place(relx=0.76, rely=0.90, anchor="center", relwidth=0.39, height=75)
+    # Buttons
+    back = tk.Button(frame, text="Back", font=("Futura", 30, 'bold'), fg='#7a7a78', activeforeground='#d1c92a', command=lambda: actors_main_menu(frame=frame))
+    update = tk.Button(frame, text="Update Record", font=("Futura", 30, 'bold'), fg='#7a7a78', activeforeground='#d1c92a', command=lambda: update_record_connect(updID, name, nationality, birth, gender_drop, id_drop, features))
+    back.place(relx=0.25, rely=0.9, anchor="center", relwidth=0.40, height=75)
+    update.place(relx=0.76, rely=0.9, anchor="center", relwidth=0.39, height=75)
 
-def casts_delete_menu(frame):
-    driver.clear_frame(frame)
-
-    text=tk.Label(frame, text="Casts Records (Delete)", background="#f7eed5", font=("Futura", 50, 'bold'), foreground="#c7b332")
-    text.place(relx=0.50, rely=0.13, anchor="center")
 
     records, casts = c.get_casts()
     deleteID = None
@@ -185,10 +204,11 @@ def casts_delete_menu(frame):
         show_attributes(features, castID)
 
     def delete_record_connect():
-        nonlocal deleteID, records, casts
-
-        if not c.delete_cast(deleteID):
+        nonlocal dltID, records, actors
+        
+        if not a.delete_actor(dltID):
             return
+
         features.delete(0, tk.END)
         records, casts = c.get_casts()
         deleteID = None
@@ -196,7 +216,10 @@ def casts_delete_menu(frame):
         id_drop['values'] = casts
         id_drop.set('')
 
-    text_id = tk.Label(frame, text="Choose a Cast Record", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
+        messagebox.showinfo(message="Successfully deleted the Actor Record")
+
+
+    text_id = tk.Label(frame, text="Choose an Actor", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
     text_id.place(relx=0.07, rely=0.2)
     id_drop = ttk.Combobox(frame, values=casts, font=("Futura", 20, 'bold'), state='readonly')
     id_drop.bind("<<ComboboxSelected>>", select_cast)
@@ -212,13 +235,16 @@ def casts_delete_menu(frame):
     back.place(relx=0.25, rely=0.90, anchor="center", relwidth=0.40, height=75)
     delete.place(relx=0.76, rely=0.90, anchor="center", relwidth=0.39, height=75)
 
-def casts_view_menu(frame):
+""" FUNCTIONS RELATED TO VIEWING AN ACTOR RECORD  """
+# 1. Actor View Menu GUI
+def actors_view_menu(frame):
     driver.clear_frame(frame)
 
     text = tk.Label(frame, text="Cast Records (View)", background="#f7eed5", font=("Futura", 50, 'bold'), foreground="#c7b332")
     text.place(relx=0.50, rely=0.13, anchor="center")
 
-    filters = ["Cast ID", "Role Type"]
+    # Choose how to filter
+    filters = ["Number of Awards", "Number of Movies", "Winner from a Specific Organization"]
     filter_field = None
 
     def select_filter(event):
@@ -229,13 +255,45 @@ def casts_view_menu(frame):
         driver.clear_frame(filter_frame)
         nonlocal filter_field
 
-        if (filter_val == "Cast ID"):
-            text_castID = tk.Label(filter_frame, text="Cast ID", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
-            text_castID.place(relx=0.06, rely=0.1)
-            castID=tk.Entry(filter_frame, font=("Futura", 13, 'bold'))
-            castID.place(relx=0.063, rely=0.27, relwidth=0.50, height=30)
+        if (filter_val == "Number of Awards"):
+            # Num of Awards Filter
+            text_numAwards = tk.Label(filter_frame, text="No. of Awards Won", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
+            text_numAwards.place(relx=0.06, rely=0.1)
+            numAwards = tk.Entry(filter_frame, font=("Futura", 13, 'bold'))
+            numAwards.place(relx=0.063, rely=0.27, relwidth=0.50, height=30)
+        
+            filter_field = numAwards
 
-            filter_field=castID
+        elif (filter_val == "Number of Movies"):
+            # Num of Movies Filter
+            text_numMovies = tk.Label(filter_frame, text="No. of Movies", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
+            text_numMovies.place(relx=0.06, rely=0.1)
+            numMovies = tk.Entry(filter_frame, font=("Futura", 13, 'bold'))
+            numMovies.place(relx=0.063, rely=0.27, relwidth=0.50, height=30)
+
+            filter_field = numMovies
+            
+        elif (filter_val == "Winner from a Specific Organization"):
+            # Awards Organization Filter
+            orgs = a.get_orgs()    # TO DO: Create function to get the current DISTINCT organizations in Awards table
+            text_org = tk.Label(filter_frame, text="Awarding Organization", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
+            text_org.place(relx=0.06, rely=0.1)
+            org_drop = ttk.Combobox(filter_frame, values=orgs, font=("Futura", 13, 'bold'), state='readonly')
+            org_drop.place(relx=0.063, rely=0.27, relwidth=0.50, height=30)
+            
+            filter_field = org_drop
+
+    def view_action():  # Action for when view button is clicked
+        if filter_field is None:
+            view_record_connect(records, filter_drop.get())
+        else:
+            condition = filter_field.get().strip()
+            view_record_connect(records, filter_drop.get(), condition)
+
+    def clear_action(): # Action for when clear button is clicked
+        nonlocal filter_field
+        filter_field = None
+        remove_filter(filter_frame, filter_drop)
 
         elif (filter_val=="Role Type"):
             text_type=tk.Label(filter_frame, text="Role Type", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
@@ -270,47 +328,103 @@ def casts_view_menu(frame):
     text_records = tk.Label(frame, text="Records", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
     text_records.place(relx=0.59, rely=0.2)
     table_frame = tk.Frame(frame, background="black")
-    table_frame.place(relx=0.34, rely=0.27, relwidth=0.63, relheight=0.50)
+    table_frame.place(relx=0.34, rely=0.27, relwidth=0.63, relheight=0.5)
 
-    records = ttk.Treeview(table_frame, columns=('id', 'movie', 'actor', 'character', 'type'), show='headings')
-    records.heading('id', text="CastID")
-    records.heading('movie', text = "Movie")
-    records.heading('actor', text="Actor / Actress")
-    records.heading('character', text = "Character Name")
-    records.heading('type', text="Role Type")
-    records.column('id', width = 60)
-    records.column('movie', width=180)
-    records.column('actor', width = 160)
-    records.column('character', width=150)
-    records.column('type', width = 100)
+    # Table to display retrieved data
+    records = ttk.Treeview(table_frame, columns=('id', 'name', 'awrds', 'movs', 'org', 'nationality', 'birth', 'gender'), show='headings')  # Table to display the retrieved data
+    records.heading('id', text="ActorID")
+    records.heading('name', text="Name")
+    records.heading('awrds', text="No. of Awards Won")
+    records.heading('movs', text="No. of Casted Movies")
+    records.heading('org', text="Organization")
+    records.heading('nationality', text="Nationality")
+    records.heading('birth', text="Birthdate")
+    records.heading('gender', text="Gender")
+    records.configure(displaycolumns=('id', 'name', 'nationality', 'birth', 'gender'))  # Default columns to be displayed with no filter
     records.place(relx=0, rely=0, relwidth=1, relheight=1)
 
-    x_scroll = ttk.Scrollbar(table_frame, orient="horizontal", command = records.xview)
+    x_scroll = ttk.Scrollbar(table_frame, orient="horizontal", command=records.xview)   # Horizontal scrollbar for Table
     x_scroll.pack(side="bottom", fill="x")
-    y_scroll = ttk.Scrollbar(table_frame, orient="vertical", command=records.yview)
+    y_scroll = ttk.Scrollbar(table_frame, orient="vertical", command=records.yview)     # Vertical scrollbar for Table
     y_scroll.pack(side="right", fill="y")
-    records.configure(xscrollcommand=x_scroll.set, yscrollcommand = y_scroll.set)
-
-    clear = tk.Button(frame, text="Clear Filter", font=("Futura", 15, 'bold'), fg='#7a7a78', activeforeground="#d1c92a", command=clear_action)
-    back = tk.Button(frame, text="Back", font=("Futura", 30, 'bold'), fg='#7a7a78', activeforeground='#d1c92a', command=lambda: casts_main_menu(frame=frame))
+    
+    # Buttons
+    clear = tk.Button(frame, text="Clear Filter", font=("Futura", 15, 'bold'), fg='#7a7a78', activeforeground='#d1c92a', command=clear_action)
+    back = tk.Button(frame, text="Back", font=("Futura", 30, 'bold'), fg='#7a7a78', activeforeground='#d1c92a', command=lambda: actors_main_menu(frame=frame))
     view = tk.Button(frame, text="View", font=("Futura", 30, 'bold'), fg='#7a7a78', activeforeground='#d1c92a', command=view_action)
     clear.place(relx=0.15, rely=0.73, anchor="center", relwidth=0.13, height=38)
     back.place(relx=0.25, rely=0.90, anchor="center", relwidth= 0.40, height=75)
     view.place(relx=0.76, rely=0.90, anchor="center", relwidth=0.39, height=75)
 
+# Helper function that clears the filter frame
 def remove_filter(filter_frame, drop_down):
     driver.clear_frame(filter_frame)
     drop_down.set('')
 
+# 2. Connector Function for GUI and View Logic
 def view_record_connect(table, filter_val, condition=None):
-    records = c.view_cast(filter_val, condition)
+    records = a.view_actor(filter_val, condition)
 
-    if records is False:
+    if type(records) == list and not records:   # Case for when no record is retrieved
+        table.delete(*table.get_children())
         return
+    elif not records:
+        return
+    
+    # Clears any previous data in the table
     table.delete(*table.get_children())
 
-    for record in records:
-        table.insert('', tk.END, values=record)
+    # Configures the shown headings in the table
+    if filter_val == '':
+        table.configure(displaycolumns=('id', 'name', 'nationality', 'birth', 'gender'))
+    elif filter_val == "Number of Awards":
+        table.configure(displaycolumns=('id', 'name', 'awrds', 'nationality', 'birth', 'gender'))
+    elif filter_val == "Number of Movies":
+        table.configure(displaycolumns=('id', 'name', 'movs', 'nationality', 'birth', 'gender'))
+    elif filter_val == "Winner from a Specific Organization":
+        table.configure(displaycolumns=('id', 'name', 'org', 'nationality', 'birth', 'gender'))
 
 
+    # Inserts relevant records to the table
+    if filter_val == '':
+        for i in range(len(records)):
+            idx = table.insert('', tk.END)
 
+            table.set(idx, 'id', records[i][0])
+            table.set(idx, 'name', records[i][1])
+            table.set(idx, 'nationality', records[i][2])
+            table.set(idx, 'birth', records[i][3])
+            table.set(idx, 'gender', records[i][4])
+            
+    elif filter_val == "Number of Awards":
+        for i in range(len(records)):
+            idx = table.insert('', tk.END)
+
+            table.set(idx, 'id', records[i][0])
+            table.set(idx, 'name', records[i][1])
+            table.set(idx, 'awrds', records[i][2])
+            table.set(idx, 'nationality', records[i][3])
+            table.set(idx, 'birth', records[i][4])
+            table.set(idx, 'gender', records[i][5])
+
+    elif filter_val == "Number of Movies":
+        for i in range(len(records)):
+            idx = table.insert('', tk.END)
+
+            table.set(idx, 'id', records[i][0])
+            table.set(idx, 'name', records[i][1])
+            table.set(idx, 'movs', records[i][2])
+            table.set(idx, 'nationality', records[i][3])
+            table.set(idx, 'birth', records[i][4])
+            table.set(idx, 'gender', records[i][5])
+            
+    elif filter_val == "Winner from a Specific Organization":
+        for i in range(len(records)):
+            idx = table.insert('', tk.END)
+
+            table.set(idx, 'id', records[i][0])
+            table.set(idx, 'name', records[i][1])
+            table.set(idx, 'org', records[i][2])
+            table.set(idx, 'nationality', records[i][3])
+            table.set(idx, 'birth', records[i][4])
+            table.set(idx, 'gender', records[i][5])

@@ -25,10 +25,27 @@ def viewAll():
 
 # [ALL FUNCTIONS BELOW ARE WORK IN PROGRESS]
 def viewWinsFilter():
-    return "SELECT * FROM Actors JOIN Awards ON Actors.ActorID = Awards.ActorID GROUP BY Actors.ActorID HAVING Awards.AwardID >= %s"
+    return """
+        SELECT a.ActorID, a.Name, COUNT(DISTINCT aw.AwardID) AS num_awards, a.Nationality, a.Birthdate, a.Gender
+        FROM Actors a JOIN Awards aw ON a.ActorID = aw.RecipientActorID
+        GROUP BY a.ActorID
+        HAVING num_awards >= %s
+    """
 
 def viewMoviesFilter():
-    return "SELECT * FROM Actors JOIN Casts ON Actors.ActorID = Casts.ActorID GROUP BY Actors.ActorID HAVING Casts.CastID >= %s"
+    return """
+        SELECT a.ActorID, a.Name, COUNT(DISTINCT c.MovieID) AS num_movies, a.Nationality, a.Birthdate, a.Gender
+        FROM Actors a JOIN Casts c ON a.ActorID = c.ActorID
+        GROUP BY a.ActorID
+        HAVING num_movies >= %s
+    """
 
 def viewOrgFilter():
-    return "SELECT * FROM Actors JOIN Awards ON Actors.ActorID = Awards.ActorID WHERE Organization = %s"
+    return """
+        SELECT a.ActorID, a.Name, aw.Organization, a.Nationality, a.Birthdate, a.Gender
+        FROM Actors a JOIN Awards aw ON a.ActorID = aw.RecipientActorID
+        WHERE Organization = %s
+    """
+
+def distinctOrgs():
+    return "SELECT DISTINCT Organization FROM Awards"

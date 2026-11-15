@@ -43,13 +43,13 @@ def checkDuplicate():
               AND CastID <> %s
         """
 
-def addCast(movie_id, actor_id, character_role, role_type):
+def addCast():
     return """INSERT INTO Casts (MovieID, ActorID, CharacterName, RoleType) 
               VALUES (%s, %s, %s, %s)
         """
  
 
-def updateCast(cast_id, movie_id, actor_id, character_role, role_type):
+def updateCast():
     return """UPDATE Casts 
                     SET MovieID = %s,
                     ActorID = %s,
@@ -58,7 +58,7 @@ def updateCast(cast_id, movie_id, actor_id, character_role, role_type):
                     WHERE CastID = %s
         """
 
-def deleteCast(cast_id):
+def deleteCast():
     return """DELETE FROM Casts 
               WHERE CastID = %s
         """
