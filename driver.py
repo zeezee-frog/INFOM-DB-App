@@ -10,6 +10,7 @@ from dotenv import load_dotenv  # Installation: pip install python-dotenv OR pip
                                 # DB_USER=root
                                 # DB_PASSWORD=*put your password here*
                                 # DB_NAME=letterboxd
+autocommit = True
 
 load_dotenv()
 
