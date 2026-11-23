@@ -1,6 +1,9 @@
 def getAll():   # Used for populating the dropboxes
     return "SELECT ActorID, Name FROM Actors ORDER BY Name, ActorID"
 
+def getIDs():
+    return "SELECT ActorID FROM Actors"
+
 def getActorAttributes():   # Gets the attributes of a record from the table
     return "SELECT * FROM Actors WHERE ActorID = %s"
 
@@ -23,7 +26,10 @@ def deleteActor():
 def viewAll():
     return "SELECT * FROM Actors"
 
-# [ALL FUNCTIONS BELOW ARE WORK IN PROGRESS]
+
+def viewActor():
+    return "SELECT * FROM Actors WHERE ActorID = %s"
+
 def viewWinsFilter():
     return """
         SELECT a.ActorID, a.Name, COUNT(DISTINCT aw.AwardID) AS num_awards, a.Nationality, a.Birthdate, a.Gender

@@ -43,7 +43,7 @@ def casts_main_menu(frame):
 def casts_add_menu(frame):
     driver.clear_frame(frame)
 
-    text = tk.Label(frame, text="Cast Records (Add)", background="#f7eed5", font=("Futura", 50, 'bold'), foreground="#c7b332")
+    text = tk.Label(frame, text="Cast Records - Add", background="#f7eed5", font=("Futura", 50, 'bold'), foreground="#c7b332")
     text.place(relx=0.5, rely=0.13, anchor="center")
     movie_records, movies = c.get_movies()
     actor_records, actors = c.get_actors()
@@ -85,10 +85,11 @@ def casts_add_menu(frame):
         actor_drop.set('')
         character.delete(0, tk.END)
         role_type.set('')
+        tk.messagebox.showinfo(message="Successfully added new Cast Record")
 
 def casts_update_menu(frame):
     driver.clear_frame(frame)
-    text = tk.Label(frame, text="Casts Records (Update)", background="#f7eed5", font=("Futura", 50, 'bold'), foreground="#c7b332")
+    text = tk.Label(frame, text="Casts Records - Update", background="#f7eed5", font=("Futura", 50, 'bold'), foreground="#c7b332")
     text.place(relx=0.5, rely=0.13, anchor="center")
 
     records, casts = c.get_casts()
@@ -124,11 +125,13 @@ def casts_update_menu(frame):
         id_drop['values'] = casts
         id_drop.set('')
 
+        tk.messagebox.showinfo(message="Successfully updated the Cast Record")
+
     text_id = tk.Label(frame, text="Choose a Cast Record", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
     text_id.place(relx=0.07, rely=0.2)
-    id_drop = ttk.Combobox(frame, values=casts, font=("Futura", 20, 'bold'), state='readonly')
+    id_drop = ttk.Combobox(frame, values=casts, font=("Futura", 30, 'bold'), state='readonly')
     id_drop.bind("<<ComboboxSelected>>", select_cast)
-    id_drop.place(relx=0.07, rely=0.27, relwidth=0.40, height=35)
+    id_drop.place(relx=0.07, rely=0.27, relwidth=0.40)
 
     # Current attributes of the selected Cast Record
     text_features = tk.Label(frame, text="Current Attributes", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
@@ -171,7 +174,7 @@ def casts_update_menu(frame):
 def casts_delete_menu(frame):
     driver.clear_frame(frame)
 
-    text=tk.Label(frame, text="Casts Records (Delete)", background="#f7eed5", font=("Futura", 50, 'bold'), foreground="#c7b332")
+    text=tk.Label(frame, text="Casts Records - Delete", background="#f7eed5", font=("Futura", 50, 'bold'), foreground="#c7b332")
     text.place(relx=0.50, rely=0.13, anchor="center")
 
     records, casts = c.get_casts()
@@ -196,11 +199,13 @@ def casts_delete_menu(frame):
         id_drop['values'] = casts
         id_drop.set('')
 
+        tk.messagebox.showinfo(message="Successfully deleted the Cast Record")
+
     text_id = tk.Label(frame, text="Choose a Cast Record", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
     text_id.place(relx=0.07, rely=0.2)
-    id_drop = ttk.Combobox(frame, values=casts, font=("Futura", 20, 'bold'), state='readonly')
+    id_drop = ttk.Combobox(frame, values=casts, font=("Futura", 30, 'bold'), state='readonly')
     id_drop.bind("<<ComboboxSelected>>", select_cast)
-    id_drop.place(relx=0.07, rely=0.27, relwidth=0.40, height=35)
+    id_drop.place(relx=0.07, rely=0.27, relwidth=0.40)
 
     text_features = tk.Label(frame, text="Current Attributes", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
     text_features.place(relx=0.53, rely=0.2)
@@ -215,7 +220,7 @@ def casts_delete_menu(frame):
 def casts_view_menu(frame):
     driver.clear_frame(frame)
 
-    text = tk.Label(frame, text="Cast Records (View)", background="#f7eed5", font=("Futura", 50, 'bold'), foreground="#c7b332")
+    text = tk.Label(frame, text="Cast Records - View", background="#f7eed5", font=("Futura", 50, 'bold'), foreground="#c7b332")
     text.place(relx=0.50, rely=0.13, anchor="center")
 
     filters = ["Cast ID", "Role Type"]
@@ -230,10 +235,11 @@ def casts_view_menu(frame):
         nonlocal filter_field
 
         if (filter_val == "Cast ID"):
+            ids = c.get_ids()
             text_castID = tk.Label(filter_frame, text="Cast ID", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
             text_castID.place(relx=0.06, rely=0.1)
-            castID=tk.Entry(filter_frame, font=("Futura", 13, 'bold'))
-            castID.place(relx=0.0063, rely=0.27, relwidth=0.50, height=30)
+            castID=ttk.Combobox(filter_frame, values=ids, font=("Futura", 13, 'bold'))
+            castID.place(relx=0.063, rely=0.27, relwidth=0.50, height=30)
 
             filter_field=castID
 
@@ -267,7 +273,7 @@ def casts_view_menu(frame):
     filter_frame = tk.Frame(frame, background="#f7eed5")
     filter_frame.place(relx=0.0, rely=0.33, relwidth=0.50, relheight=0.40)
 
-    text_records = tk.Label(frame, text="records", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
+    text_records = tk.Label(frame, text="Records", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
     text_records.place(relx=0.59, rely=0.2)
     table_frame = tk.Frame(frame, background="black")
     table_frame.place(relx=0.34, rely=0.27, relwidth=0.63, relheight=0.50)

@@ -15,6 +15,15 @@ def get_casts():
         names.append(record[1])
     return result, names
 
+def get_ids():
+    formula = cd.getIDs()
+
+    with driver.mydb.cursor() as cursor:
+        cursor.execute(formula)
+        result = cursor.fetchall()
+
+    return result
+
 def get_movies():
     formula = cd.getMovies()
     result = []

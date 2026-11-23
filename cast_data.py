@@ -1,4 +1,5 @@
-
+def getIDs():
+    return "SELECT CastID FROM Casts"
 
 
 def getAll():
