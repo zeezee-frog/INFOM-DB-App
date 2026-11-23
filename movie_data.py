@@ -18,11 +18,26 @@ def get_count(): #gets the total count of movies
     result = mycursor.fetchone()[0]
     return result
 
+def get_genres():
+    mycursor.execute("SELECT DISTINCT TRIM(TRAILING '\\r' FROM Genre) AS Genre FROM Movies ORDER BY Genre")
+    result = mycursor.fetchall()
+    return [row[0] for row in result]
+
+def get_studios():
+    mycursor.execute("SELECT DISTINCT ProductionStudio FROM Movies ORDER BY ProductionStudio")
+    result = mycursor.fetchall()
+    return [row[0] for row in result]
+
+def get_ids():
+    mycursor.execute("SELECT MovieID FROM Movies")
+    result = mycursor.fetchall()
+    return result
+
 #FUNCTIONS
 
-def add_movie(movieId, title, relDate, prodStudio, budget, earnings, ageRating, runtime, genre):
-    sql = "INSERT INTO Movies (MovieID, Title, ReleaseDate, ProductionStudio, Budget, Earnings, AgeRating, Runtime, Genre) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)"
-    val = (movieId, title, relDate, prodStudio, budget, earnings, ageRating, runtime, genre) #tuple
+def add_movie(title, relDate, prodStudio, budget, earnings, ageRating, runtime, genre):     # Removed manually generated MovieID
+    sql = "INSERT INTO Movies (Title, ReleaseDate, ProductionStudio, Budget, Earnings, AgeRating, Runtime, Genre) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)"
+    val = (title, relDate, prodStudio, budget, earnings, ageRating, runtime, genre) #tuple
     mycursor.execute(sql, val)
     mydb.commit()
 
@@ -30,7 +45,7 @@ def update_movie(movieId, title, relDate, prodStudio, budget, earnings, ageRatin
 
     current = get_movie(movieId)
 
-    curTitle,curRelDate, curProdStudio, curBudget, curEarnings, curAgeRating, curRuntime, curGenre = current
+    movID, curTitle, curRelDate, curProdStudio, curBudget, curEarnings, curAgeRating, curRuntime, curGenre = current
 
     #checking if same values, if so, keep the current value
     updTitle = title if title.strip() else curTitle
@@ -68,6 +83,13 @@ def get_all():
     return result
 
 #FILTERS
+
+def filter_by_id(movID):
+    sql = "SELECT * FROM MOvies WHERE MovieID = %s"
+    val = (movID,)
+    mycursor.execute(sql, val)
+    result = mycursor.fetchall()
+    return result
 
 def filter_by_prodStudio(prodStudio):
     sql = "SELECT * FROM Movies WHERE ProductionStudio = %s"

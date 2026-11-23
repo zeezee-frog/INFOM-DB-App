@@ -14,10 +14,22 @@ def get_movie(movieId):
         return md.get_movie(movieId)
 
 def get_attr(movieId):
-    movieId, title, relDate, prodStudio, budget, earnings, ageRating, runtime, genre = md.get_attr(movieId)
+    movieId, title, relDate, prodStudio, budget, earnings, ageRating, runtime, genre = md.get_movie(movieId)
     return movieId, title, relDate, prodStudio, budget, earnings, ageRating, runtime, genre #returns a tuple of the attributes of the movie with the given movieId
 
-def generate_movie_id(): #movie ID based on the current num of movies in the db
+def populate_genres():
+    genres = md.get_genres()
+    return genres
+
+def populate_studios():
+    studios = md.get_studios()
+    return studios
+
+def populate_ids():
+    ids = md.get_ids()
+    return ids
+
+def generate_movie_id(): #movie ID based on the current num of movies in the db [ NOTE: Not used anymore ]
     all_movies = md.get_all()
     if not all_movies:
         return 1
@@ -50,80 +62,80 @@ def get_movies():
     return result, names
 
 def add_movie(title, relDate, prodStudio, budget, earnings, ageRating, runtime, genre):
-    #title not allowes to be empty. MovieID is calculated
-    movieId = generate_movie_id()
+    #title not allowes to be empty. MovieID is calculated [ NOTE: MovieID calculation is removed since the Database already has the ID for Movies be autoincremented]
+    # movieId = generate_movie_id()
 
     if not title.strip():
-        messagebox.showerror("Input Error", "Title cannot be empty.")
+        tk.messagebox.showerror("Input Error", "Title cannot be empty.")
         return False
 
     if not valid_date(relDate):
-        messagebox.showerror("Input Error", "Invalid release date format. Please use YYYY-MM-DD.")
+        tk.messagebox.showerror("Input Error", "Invalid release date format. Please use YYYY-MM-DD.")
         return False
 
     # Validate age rating
     if ageRating.strip() and not valid_rating(ageRating):
-        messagebox.showerror("Input Error", "Invalid age rating.")
+        tk.messagebox.showerror("Input Error", "Invalid age rating.")
         return False
 
     #validate that budget, earnings, runtime are numbers
-    if budget.strip() and not budget.get().isdigit() or float(budget.get()) <= 0:
-        messagebox.showerror("Input Error", "Budget must be a positive number.")
+    if not budget.strip() or not budget.isdigit() or float(budget) <= 0:
+        tk.messagebox.showerror("Input Error", "Budget must be a positive number.")
         return False
 
-    if earnings.strip() and not earnings.get().isdigit() or float(earnings.get()) <= 0:
-        messagebox.showerror("Input Error", "Earnings must be a positive number.")
+    if not earnings.strip() or not earnings.isdigit() or float(earnings) <= 0:
+        tk.messagebox.showerror("Input Error", "Earnings must be a positive number.")
         return False
 
-    if runtime.strip() and not runtime.get().isdigit() or int(runtime.get()) <= 0:
-        messagebox.showerror("Input Error", "Runtime must be a positive number.")
+    if not runtime.strip() or not runtime.isdigit() or int(runtime) <= 0:
+        tk.messagebox.showerror("Input Error", "Runtime must be a positive number.")
         return False
 
     #setting ndef values
-    rd = None if not relDate.strip() else relDate.get()
-    ps = None if not prodStudio.strip() else prodStudio.get()
-    b = None if not float(budget.strip()) else float(budget.get())
-    e = None if not float(earnings.strip()) else float(earnings.get())
-    ar = None if not ageRating.strip() else ageRating.get()
-    r = None if not runtime.strip() else runtime.get()
-    g = None if not genre.strip() else genre.get()
+    rd = None if not relDate.strip() else relDate
+    ps = None if not prodStudio.strip() else prodStudio
+    b = None if not float(budget.strip()) else float(budget)
+    e = None if not float(earnings.strip()) else float(earnings)
+    ar = None if not ageRating.strip() else ageRating
+    r = None if not runtime.strip() else runtime
+    g = None if not genre.strip() else genre
 
-    md.add_movie(movieId, title, rd, ps, b, e, ar, r, g)
+    md.add_movie(title, rd, ps, b, e, ar, r, g)
 
     return True
 
 def update_movie(movieId, title, relDate, prodStudio, budget, earnings, ageRating, runtime, genre):
     #validation
     if movieId is None:
-        messagebox.showerror("Input Error", "Movie ID cannot be empty.")
+        tk.messagebox.showerror("Input Error", "Movie ID cannot be empty.")
         return False
 
-    if not valid_date(relDate):
-        messagebox.showerror("Input Error", "Invalid release date format. Please use YYYY-MM-DD.")
+    if relDate.strip() and not valid_date(relDate):
+        tk.messagebox.showerror("Input Error", "Invalid release date format. Please use YYYY-MM-DD.")
         return False
 
-    if budget.strip() and not budget.get().isdigit() or float(budget.get()) <= 0:
-        messagebox.showerror("Input Error", "Budget must be a positive number.")
+    if budget.strip() and ((not budget.isdigit()) or float(budget) <= 0):
+        tk.messagebox.showerror("Input Error", "Budget must be a positive number.")
         return False
 
-    if earnings.strip() and not earnings.get().isdigit() or float(earnings.get()) <= 0:
-        messagebox.showerror("Input Error", "Earnings must be a positive number.")
+    if earnings.strip() and ((not earnings.isdigit()) or float(earnings) <= 0):
+        tk.messagebox.showerror("Input Error", "Earnings must be a positive number.")
         return False
 
-    if runtime.strip() and not runtime.get().isdigit() or int(runtime.get()) <= 0:
-        messagebox.showerror("Input Error", "Runtime must be a positive number.")
+    if runtime.strip() and ((not runtime.isdigit() )or int(runtime) <= 0):
+        tk.messagebox.showerror("Input Error", "Runtime must be a positive number.")
         return False
 
     if ageRating.strip() and not valid_rating(ageRating):
-            messagebox.showerror("Input Error", "Invalid age rating.")
-            return False
+        tk.messagebox.showerror("Input Error", "Invalid age rating.")
+        return False
 
     md.update_movie(movieId, title, relDate, prodStudio, budget, earnings, ageRating, runtime, genre)
     return True
 
 def delete_movie(movieId):
     if movieId is None:
-        messagebox.showerror("Input Error", "Movie ID cannot be empty.")
+        tk.messagebox.showerror("Input Error", "Movie ID cannot be empty.")
         return False
     
     md.delete_movie(movieId)
@@ -131,21 +143,26 @@ def delete_movie(movieId):
 
 #remove
 def view_movie(filter, condition):
-    if filter == "":
+    if filter == "" and condition is None:
         return md.get_all()
+    elif filter == "MovieID":
+        if not condition.strip():
+            tk.messagebox.showerror("Input Error", "Movie ID cannot be empty.")
+            return False
+        return md.filter_by_id(condition)
     elif filter == "Production Studio":
         if not condition.strip():
-            messagebox.showerror("Input Error", "Production Studio cannot be empty.")
+            tk.messagebox.showerror("Input Error", "Production Studio cannot be empty.")
             return False
         return md.filter_by_prodStudio(condition) #condition is the prodStudio name
     elif filter == "Age Rating":
         if not condition.strip():
-            messagebox.showerror("Input Error", "Age Rating cannot be empty.")
+            tk.messagebox.showerror("Input Error", "Age Rating cannot be empty.")
             return False
         return md.filter_by_ageRating(condition) #condition is the ageRating
     elif filter == "Genre":
         if not condition.strip():
-            messagebox.showerror("Input Error", "Genre cannot be empty.")
+            tk.messagebox.showerror("Input Error", "Genre cannot be empty.")
             return False
         return md.filter_by_genre(condition) #condition is the genre
 

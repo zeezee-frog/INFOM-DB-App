@@ -1,6 +1,8 @@
 import tkinter as tk
 import driver as driver
 import actors_record as a
+import movie_record as mv
+import cast_record as c
 import reports_view as rv
 
 def main_menu(frame):
@@ -9,8 +11,8 @@ def main_menu(frame):
     main_text = tk.Label(frame, text="Movies and Actors DB App", background="#f7eed5", font=("Futura", 55, 'bold'), foreground="#c7b332")
     sub_text = tk.Label(frame, text="What would you like to do?", background="#f7eed5", font=("Futura", 35, 'italic'), foreground="#c7b332")
     actors = tk.Button(frame, text="Actor Records", font=("Futura", 30, 'bold'), fg='#7a7a78', activeforeground='#d1c92a', command=lambda: a.actors_main_menu(frame=frame))
-    movies = tk.Button(frame, text="Movie Records", font=("Futura", 30, 'bold'), fg='#7a7a78', activeforeground='#d1c92a')
-    casts = tk.Button(frame, text="Cast Records", font=("Futura", 30, 'bold'), fg='#7a7a78', activeforeground='#d1c92a')
+    movies = tk.Button(frame, text="Movie Records", font=("Futura", 30, 'bold'), fg='#7a7a78', activeforeground='#d1c92a', command=lambda: mv.movie_menu(frame=frame))
+    casts = tk.Button(frame, text="Cast Records", font=("Futura", 30, 'bold'), fg='#7a7a78', activeforeground='#d1c92a', comman=lambda: c.casts_main_menu(frame=frame))
     awards = tk.Button(frame, text="Award Records", font=("Futura", 30, 'bold'), fg='#7a7a78', activeforeground='#d1c92a')
     reports = tk.Button(frame, text="View Reports", font=("Futura", 30, 'bold'), fg='#7a7a78', activeforeground='#d1c92a', command=lambda: rv.report_main_view(frame=frame))
 

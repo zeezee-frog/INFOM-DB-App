@@ -21,6 +21,15 @@ def get_actors():
 
     return result, names
 
+def get_ids():
+    formula = ad.getIDs()
+
+    with driver.mydb.cursor() as cursor:
+        cursor.execute(formula)
+        result = cursor.fetchall()
+
+    return result
+
 def get_attributes(actorID):
     formula = ad.getActorAttributes()
     
@@ -154,9 +163,16 @@ def view_actor(filter, condition):
 
         return result
     
-    # [ALL LOGIC BELOW ARE WORK IN PROGRESS]
+
     # Checks what filter was applied
-    if filter == "Number of Awards":
+    if filter == "ActorID":
+        if condition == '':
+            messagebox.showerror(title="Empty Input", message="Please select a choice")
+            return False
+
+        formula = ad.viewActor()
+    
+    elif filter == "Number of Awards":
         if not is_num(condition):
             messagebox.showerror(title="Invalid Input", message="Please input an integer")
             return False

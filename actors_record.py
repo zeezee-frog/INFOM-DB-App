@@ -240,7 +240,7 @@ def actors_view_menu(frame):
 
 
     # Choose how to filter
-    filters = ["Number of Awards", "Number of Movies", "Winner from a Specific Organization"]
+    filters = ["ActorID", "Number of Awards", "Number of Movies", "Winner from a Specific Organization"]
     filter_field = None
 
     def select_filter(event):   # Function that allows an input from the Combobox to be immediately retrieved
@@ -252,7 +252,17 @@ def actors_view_menu(frame):
         driver.clear_frame(filter_frame)
         nonlocal filter_field
 
-        if (filter_val == "Number of Awards"):
+        if (filter_val == "ActorID"):
+            # IDs
+            ids = a.get_ids()
+            text_id = tk.Label(filter_frame, text="Actor ID", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
+            text_id.place(relx=0.06, rely=0.1)
+            id_drop = ttk.Combobox(filter_frame, values=ids, font=("Futura", 13, 'bold'), state='readonly')
+            id_drop.place(relx=0.063, rely=0.27, relwidth=0.50, height=30)
+        
+            filter_field = id_drop
+
+        elif (filter_val == "Number of Awards"):
             # Num of Awards Filter
             text_numAwards = tk.Label(filter_frame, text="No. of Awards Won", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
             text_numAwards.place(relx=0.06, rely=0.1)
@@ -272,7 +282,7 @@ def actors_view_menu(frame):
             
         elif (filter_val == "Winner from a Specific Organization"):
             # Awards Organization Filter
-            orgs = a.get_orgs()    # TO DO: Create function to get the current DISTINCT organizations in Awards table
+            orgs = a.get_orgs()
             text_org = tk.Label(filter_frame, text="Awarding Organization", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
             text_org.place(relx=0.06, rely=0.1)
             org_drop = ttk.Combobox(filter_frame, values=orgs, font=("Futura", 13, 'bold'), state='readonly')
@@ -357,7 +367,7 @@ def view_record_connect(table, filter_val, condition=None):
     table.delete(*table.get_children())
 
     # Configures the shown headings in the table
-    if filter_val == '':
+    if filter_val == '' or filter_val == "ActorID":
         table.configure(displaycolumns=('id', 'name', 'nationality', 'birth', 'gender'))
     elif filter_val == "Number of Awards":
         table.configure(displaycolumns=('id', 'name', 'awrds', 'nationality', 'birth', 'gender'))
@@ -378,6 +388,14 @@ def view_record_connect(table, filter_val, condition=None):
             table.set(idx, 'birth', records[i][3])
             table.set(idx, 'gender', records[i][4])
             
+    elif filter_val == "ActorID":
+        idx = table.insert('', tk.END)
+        table.set(idx, 'id', records[0][0])
+        table.set(idx, 'name', records[0][1])
+        table.set(idx, 'nationality', records[0][2])
+        table.set(idx, 'birth', records[0][3])
+        table.set(idx, 'gender', records[0][4])
+    
     elif filter_val == "Number of Awards":
         for i in range(len(records)):
             idx = table.insert('', tk.END)

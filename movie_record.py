@@ -85,6 +85,34 @@ def movie_add_menu(frame):
     text = tk.Label(frame, text="Movie Records - Add", background="#f7eed5", font=("Futura", 50, 'bold'), foreground="#c7b332")
     text.place(relx=0.5, rely=0.10, anchor="center")
 
+    # Dropdowns that dynamically update
+    studios = ml.populate_studios()
+    genres = ml.populate_genres()
+
+    def movie_add_record(title, relDate, prodStudio, budget, earnings, ageRating, runtime, genre):
+        if ml.add_movie(title.get(), relDate.get(), prodStudio.get(), budget.get(), earnings.get(), ageRating.get(), runtime.get(), genre.get()):
+            tk.messagebox.showinfo("Success", "Movie record added successfully.")
+        else:
+            tk.messagebox.showerror("Error", "Failed to add movie record. Please check your input.")
+            return
+
+        nonlocal studios, genres
+
+        title.delete(0, tk.END)
+        relDate.delete(0, tk.END)
+        prodStudio.delete(0, tk.END)
+        budget.delete(0, tk.END)
+        earnings.delete(0, tk.END)
+        ageRating.set('')
+        runtime.delete(0, tk.END)
+        genre.delete(0, tk.END)
+
+        studios = ml.populate_studios()
+        genres = ml.populate_genres()
+
+        studioDrop['values'] = studios
+        genreDrop['values'] = genres
+
     #left side of the screen
     # title entry field layout
     text_title = tk.Label(frame, text="Title of Movie", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
@@ -94,21 +122,21 @@ def movie_add_menu(frame):
 
     # Release Date field layout
     text_relDate = tk.Label(frame, text="Release Date (YYYY-MM-DD)", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
-    text_relDate.place(relx=0.08, rely=0.39)
+    text_relDate.place(relx=0.08, rely=0.35)
     relDate = tk.Entry(frame, font=("Futura", 25, 'bold'))
-    relDate.place(relx=0.083, rely=0.46, relwidth=.39, height=50)
+    relDate.place(relx=0.083, rely=0.42, relwidth=.39, height=50)
 
     # Prod Studio field layout
     text_prodStudio = tk.Label(frame, text="Production Studio", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
-    text_prodStudio.place(relx=0.08, rely=0.77)
-    prodStudio = tk.Entry(frame, font=("Futura", 25, 'bold'))
-    prodStudio.place(relx=0.083, rely=0.84, relwidth=.39, height=50)
+    text_prodStudio.place(relx=0.08, rely=0.49)
+    studioDrop = ttk.Combobox(frame, values=studios, font=("Futura", 25, 'bold'))
+    studioDrop.place(relx=0.083, rely=0.56, relwidth=.39, height=50)
 
     # Budget field layout
     text_budget = tk.Label(frame, text="Budget", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
-    text_budget.place(relx=0.13, rely=0.74)
+    text_budget.place(relx=0.08, rely=0.63)
     budget = tk.Entry(frame, font=("Futura", 25, 'bold'))
-    budget.place(relx=0.133, rely=0.81, relwidth=.3, height=50)
+    budget.place(relx=0.083, rely=0.7, relwidth=.39, height=50)
 
     #right side 
     #runtime field layout
@@ -120,43 +148,28 @@ def movie_add_menu(frame):
     # age_rating field layout
     age_ratings = ["G", "PG", "PG-13", "R", "NC-17"]
     text_age_rating = tk.Label(frame, text="Age Rating", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
-    text_age_rating.place(relx=0.53, rely=0.39)
+    text_age_rating.place(relx=0.53, rely=0.35)
     age_rating_drop = ttk.Combobox(frame, values=age_ratings, font=("Futura", 30, 'bold'), state='readonly')
-    age_rating_drop.place(relx=0.533, rely=0.46, relwidth=.39, height=50)
+    age_rating_drop.place(relx=0.533, rely=0.42, relwidth=.39, height=50)
 
     #genre field layout
     text_genre = tk.Label(frame, text="Genre", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
-    text_genre.place(relx=0.53, rely=0.58)
-    genre = tk.Entry(frame, font=("Futura", 25, 'bold'))
-    genre.place(relx=0.533, rely=0.65, relwidth=.39, height=50)
+    text_genre.place(relx=0.53, rely=0.49)
+    genreDrop = ttk.Combobox(frame, values=genres, font=("Futura", 25, 'bold'))
+    genreDrop.place(relx=0.533, rely=0.56, relwidth=.39, height=50)
 
     # Earnings field layout
     text_earnings = tk.Label(frame, text="Earnings", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
-    text_earnings.place(relx=0.53, rely=0.77)
+    text_earnings.place(relx=0.53, rely=0.63)
     earnings = tk.Entry(frame, font=("Futura", 25, 'bold'))
-    earnings.place(relx=0.533, rely=0.84, relwidth=.39, height=50)
+    earnings.place(relx=0.533, rely=0.7, relwidth=.39, height=50)
 
     # Buttons
     back = tk.Button(frame, text="Back", font=("Futura", 30, 'bold'), fg='#7a7a78', activeforeground='#d1c92a', command=lambda: movie_menu(frame=frame))
-    add = tk.Button(frame, text="Add Record", font=("Futura", 30, 'bold'), fg='#7a7a78', activeforeground='#d1c92a', command=lambda: movie_add_record(title, relDate, prodStudio, budget, earnings, age_rating_drop, runtime, genre))
+    add = tk.Button(frame, text="Add Record", font=("Futura", 30, 'bold'), fg='#7a7a78', activeforeground='#d1c92a', command=lambda: movie_add_record(title, relDate, studioDrop, budget, earnings, age_rating_drop, runtime, genreDrop))
     back.place(relx=0.25, rely=0.9, anchor="center", relwidth=0.40, height=75)
     add.place(relx=0.76, rely=0.9, anchor="center", relwidth=0.39, height=75)
 
-def movie_add_record(title, relDate, prodStudio, budget, earnings, ageRating, runtime, genre):
-    if ml.add_movie(title.get(), relDate.get(), prodStudio.get(), budget.get(), earnings.get(), ageRating.get(), runtime.get(), genre.get()):
-        tk.messagebox.showinfo("Success", "Movie record added successfully.")
-    else:
-        tk.messagebox.showerror("Error", "Failed to add movie record. Please check your input.")
-        return
-
-    title.delete(0, tk.END)
-    relDate.delete(0, tk.END)
-    prodStudio.delete(0, tk.END)
-    budget.delete(0, tk.END)
-    earnings.delete(0, tk.END)
-    ageRating.set('')
-    runtime.delete(0, tk.END)
-    genre.delete(0, tk.END)
 
 def movie_update_menu(frame):
     driver.clear_frame(frame)
@@ -166,6 +179,8 @@ def movie_update_menu(frame):
 
     #id dorp down
     records, movies= ml.get_movies()
+    studios = ml.populate_studios() # Prod Studios dropdown
+    genres = ml.populate_genres() # Genres dropdown
     updId = None
 
     def on_select(event):
@@ -175,7 +190,7 @@ def movie_update_menu(frame):
         updId = movieId
         show_attr(attributes, movieId)
 
-    def update_record(movieId, title, relDate, prodStudio, budget, earnings, ageRating, runtime, genre):
+    def update_record(movieId, title, relDate, prodStudio, budget, earnings, ageRating, runtime, genre, listbox):
         if not updId:
             tk.messagebox.showerror("Error", "Please select a movie to update.")
             return
@@ -185,77 +200,83 @@ def movie_update_menu(frame):
         else:
             tk.messagebox.showerror("Error", "Failed to update movie record. Please check your input.")
 
-        nonlocal records, movies
+        nonlocal records, movies, studios, genres
 
         title.delete(0, tk.END)
         relDate.delete(0, tk.END)
-        prodStudio.delete(0, tk.END)
+        prodStudio.set('')
         budget.delete(0, tk.END)
         earnings.delete(0, tk.END)
         ageRating.set('')
         runtime.delete(0, tk.END)
-        genre.delete(0, tk.END)
+        genre.set('')
+        listbox.delete(0, tk.END)
 
         records, movies = ml.get_movies()
+        studios = ml.populate_studios()
+        genres = ml.populate_genres()
+        
+        studioDrop['values'] = studios
+        genreDrop['values'] = genres
 
         movie_id_drop['values'] = movies
         movie_id_drop.set('')
 
     text_movieId = tk.Label(frame, text="Choose a Movie", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
     text_movieId.place(relx=0.07, rely=0.2)
-    movie_id_drop = ttk.Combobox(frame, values=movies, font=("Futura", 30, 'bold'), state='readonly')
+    movie_id_drop = ttk.Combobox(frame, values=movies, font=("Futura", 23, 'bold'), state='readonly')
     movie_id_drop.bind("<<ComboboxSelected>>", on_select)
-    movie_id_drop.place(relx=0.07, rely=0.27, relwidth=0.4)
+    movie_id_drop.place(relx=0.07, rely=0.27, relwidth=0.3)
 
     text_attributes = tk.Label(frame, text="Current Attributes", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
     text_attributes.place(relx=0.07, rely=0.35)
-    attributes = tk.Listbox(frame, font=("Futura", 20, 'bold'))
-    attributes.place(relx=0.07, rely=0.42, relwidth=0.4, relheight=0.38)
+    attributes = tk.Listbox(frame, font=("Futura", 15, 'bold'))
+    attributes.place(relx=0.07, rely=0.42, relwidth=0.325, relheight=0.38)
 
-    text_title = tk.Label(frame, text="Title of Movie", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
-    text_title.place(relx=0.53, rely=0.2)
+    text_title = tk.Label(frame, text="Title of Movie", background="#f7eed5", foreground="#c7b332", font=("Futura", 21, 'bold'))
+    text_title.place(relx=0.42, rely=0.22)
     title = tk.Entry(frame, font=("Futura", 20, 'bold'))
-    title.place(relx=0.584, rely=0.27, relwidth=.35, height=35)
+    title.place(relx=0.424, rely=0.27, relwidth=.235, height=35)
 
-    text_relDate = tk.Label(frame, text="Release Date (YYYY-MM-DD)", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
-    text_relDate.place(relx=0.53, rely=0.35)
+    text_relDate = tk.Label(frame, text="Release Date (YYYY-MM-DD)", background="#f7eed5", foreground="#c7b332", font=("Futura", 21, 'bold'))
+    text_relDate.place(relx=0.42, rely=0.35)
     relDate = tk.Entry(frame, font=("Futura", 20, 'bold'))
-    relDate.place(relx=0.584, rely=0.42, relwidth=.35, height=35)
+    relDate.place(relx=0.424, rely=0.4, relwidth=.235, height=35)
 
-    text_prodStudio = tk.Label(frame, text="Production Studio", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
-    text_prodStudio.place(relx=0.53, rely=0.5)
-    prodStudio = tk.Entry(frame, font=("Futura", 20, 'bold'))
-    prodStudio.place(relx=0.584, rely=0.57, relwidth=.35, height=35)
+    text_prodStudio = tk.Label(frame, text="Production Studio", background="#f7eed5", foreground="#c7b332", font=("Futura", 21, 'bold'))
+    text_prodStudio.place(relx=0.42, rely=0.49)
+    studioDrop = ttk.Combobox(frame, values=studios, font=("Futura", 20, 'bold'))
+    studioDrop.place(relx=0.424, rely=0.54, relwidth=.235, height=35)
 
-    text_budget = tk.Label(frame, text="Budget", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
-    text_budget.place(relx=0.53, rely=0.65)
+    text_budget = tk.Label(frame, text="Budget", background="#f7eed5", foreground="#c7b332", font=("Futura", 21, 'bold'))
+    text_budget.place(relx=0.42, rely=0.63)
     budget = tk.Entry(frame, font=("Futura", 20, 'bold'))
-    budget.place(relx=0.584, rely=0.72, relwidth=.35, height=35)
+    budget.place(relx=0.424, rely=0.68, relwidth=.235, height=35)
 
-    text_earnings = tk.Label(frame, text="Earnings", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
-    text_earnings.place(relx=0.53, rely=0.8)
+    text_earnings = tk.Label(frame, text="Earnings", background="#f7eed5", foreground="#c7b332", font=("Futura", 21, 'bold'))
+    text_earnings.place(relx=0.7, rely=0.63)
     earnings = tk.Entry(frame, font=("Futura", 20, 'bold'))
-    earnings.place(relx=0.584, rely=0.87, relwidth=.35, height=35)
+    earnings.place(relx=0.704, rely=0.68, relwidth=.235, height=35)
 
     age_ratings = ["G", "PG", "PG-13", "R", "NC-17"]
-    text_ageRating = tk.Label(frame, text="Age Rating", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
-    text_ageRating.place(relx=0.53, rely=0.92)
+    text_ageRating = tk.Label(frame, text="Age Rating", background="#f7eed5", foreground="#c7b332", font=("Futura", 21, 'bold'))
+    text_ageRating.place(relx=0.7, rely=0.35)
     ageRating = ttk.Combobox(frame, values=age_ratings, font=("Futura", 20, 'bold'), state='readonly')
     ageRating.set('')
-    ageRating.place(relx=0.584, rely=0.99, relwidth=.35, height=35)
+    ageRating.place(relx=0.704, rely=0.4, relwidth=.235, height=35)
 
-    text_runtime = tk.Label(frame, text="Runtime (in minutes)", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
-    text_runtime.place(relx=0.53, rely=1.07)
+    text_runtime = tk.Label(frame, text="Runtime (in minutes)", background="#f7eed5", foreground="#c7b332", font=("Futura", 21, 'bold'))
+    text_runtime.place(relx=0.7, rely=0.22)
     runtime = tk.Entry(frame, font=("Futura", 20, 'bold'))
-    runtime.place(relx=0.584, rely=1.14, relwidth=.35, height=35)
+    runtime.place(relx=0.704, rely=0.27, relwidth=.235, height=35)
 
-    text_genre = tk.Label(frame, text="Genre", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
-    text_genre.place(relx=0.53, rely=1.21)
-    genre = tk.Entry(frame, font=("Futura", 20, 'bold'))
-    genre.place(relx=0.584, rely=1.28, relwidth=.35, height=35)
+    text_genre = tk.Label(frame, text="Genre", background="#f7eed5", foreground="#c7b332", font=("Futura", 21, 'bold'))
+    text_genre.place(relx=0.7, rely=0.49)
+    genreDrop = ttk.Combobox(frame, values=genres, font=("Futura", 20, 'bold'))
+    genreDrop.place(relx=0.704, rely=0.54, relwidth=.235, height=35)
 
     back = tk.Button(frame, text="Back", font=("Futura", 30, 'bold'), fg='#7a7a78', activeforeground='#d1c92a', command=lambda: movie_menu(frame=frame))
-    update = tk.Button(frame, text="Update Record", font=("Futura", 30, 'bold'), fg='#7a7a78', activeforeground='#d1c92a', command=lambda: update_record(updId, title, relDate, prodStudio, budget, earnings, ageRating, runtime, genre))
+    update = tk.Button(frame, text="Update Record", font=("Futura", 30, 'bold'), fg='#7a7a78', activeforeground='#d1c92a', command=lambda: update_record(updId, title, relDate, studioDrop, budget, earnings, ageRating, runtime, genreDrop, attributes))
     back.place(relx=0.25, rely=0.9, anchor="center", relwidth=0.40, height=75)
     update.place(relx=0.76, rely=0.9, anchor="center", relwidth=0.39, height=75)
 
@@ -276,6 +297,7 @@ def movie_delete_menu(frame):
         show_attr(attributes, movieId)
 
     def delete_record(movieId):
+        nonlocal delId
         if not ml.delete_movie(delId):
             tk.messagebox.showerror("Error", "Failed to delete movie record.")
             return
@@ -313,7 +335,7 @@ def movie_view_menu(frame): #filter
     text = tk.Label(frame, text="Movie Records - View", background="#f7eed5", font=("Futura", 50, 'bold'), foreground="#c7b332")
     text.place(relx=0.5, rely=0.13, anchor="center")
 
-    filters = ["None", "Production Studio", "Age Rating", "Genre", "Budget to Earnings Ratio"]
+    filters = ["MovieID", "Production Studio", "Age Rating", "Genre", "Budget to Earnings Ratio"]
     filter_field = None
 
     def select_filter(event):
@@ -324,30 +346,41 @@ def movie_view_menu(frame): #filter
         driver.clear_frame(filter_frame)
         nonlocal filter_field
 
-        if(filter == "Production Studio"):
+        if(filter == "MovieID"):
+            ids = ml.populate_ids()
+            text_id = tk.Label(filter_frame, text="Movie ID", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
+            text_id.place(relx=0.06, rely=0.1)
+            id_drop = ttk.Combobox(filter_frame, values=ids, font=("Futura", 13, 'bold'), state='readonly')
+            id_drop.place(relx=0.063, rely=0.27, relwidth=0.50, height=30)
+        
+            filter_field = id_drop
+
+        elif(filter == "Production Studio"):
+            studios = ml.populate_studios()
             text_prodStudio = tk.Label(filter_frame, text="Production Studio", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
             text_prodStudio.place(relx=0.06, rely=0.1)
-            prodStudio = tk.Entry(filter_frame, font=("Futura", 13, 'bold'))
+            prodStudio = ttk.Combobox(filter_frame, values=studios, font=("Futura", 13, 'bold'))
             prodStudio.place(relx=0.063, rely=0.27, relwidth=0.50, height=30)
 
             filter_field = prodStudio
 
-        elif(filter == "AgeRating"):
+        elif(filter == "Age Rating"):
             ratings = ["G", "PG", "PG-13", "R", "NC-17"]
             text_rating = tk.Label(filter_frame, text="Age Rating",  background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
             text_rating.place(relx=0.06, rely=0.1)
-            rating_drop = ttk.Combobox(filter_frame, values=ratings, font=("Futura", 30, 'bold'), state='readonly')
+            rating_drop = ttk.Combobox(filter_frame, values=ratings, font=("Futura", 13, 'bold'), state='readonly')
             rating_drop.place(relx=0.063, rely=0.27, relwidth=0.50, height=30)
 
             filter_field = rating_drop
 
         elif(filter == "Genre"):
+            genres = ml.populate_genres()
             text_genre = tk.Label(filter_frame, text="Genre", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
             text_genre.place(relx=0.06, rely=0.1)
-            genre = tk.Entry(filter_frame, font=("Futura",13,'bold'))
+            genre = ttk.Combobox(filter_frame, values=genres, font=("Futura",13,'bold'))
             genre.place(relx=0.063, rely=0.27, relwidth=0.50, height=30)
 
-            filter_studio = genre
+            filter_field = genre
 
         elif(filter == "Budget to Earnings Ratio"):
             text_ratio = tk.Label(filter_frame, text="Budget to Earnings Ratio", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
@@ -355,7 +388,7 @@ def movie_view_menu(frame): #filter
             ratio = tk.Entry(filter_frame, font=("Futura", 13, 'bold'))
             ratio.place(relx=0.063, rely=0.27, relwidth=0.50, height=30)
 
-            filter_studio = ratio
+            filter_field = ratio
 
     def view_action(): 
         if filter_field is None:
@@ -374,12 +407,12 @@ def movie_view_menu(frame): #filter
     filter_drop = ttk.Combobox(frame, values=filters, font=("Futura",13,'bold'), state='readonly')
     filter_drop.set('')
     filter_drop.bind("<<ComboboxSelected>>", select_filter)
-    filter_drop.place(relx=0.03, rely=0.27, relwidth=0.24, hieght=30)
+    filter_drop.place(relx=0.03, rely=0.27, relwidth=0.24, height=30)
 
     filter_frame = tk.Frame(frame, background="#f7eed5")
     filter_frame.place(relx=0.0, rely=0.33, relwidth=0.5, relheight=0.4)
 
-    text_records = tk.Label(frame, text="Records", background="f7eed5")
+    text_records = tk.Label(frame, text="Records", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
     text_records.place(relx=0.59, rely=0.2)
 
     table_frame = tk.Frame(frame, background="black")
@@ -404,9 +437,9 @@ def movie_view_menu(frame): #filter
     y_scroll= ttk.Scrollbar(table_frame, orient="vertical", command=records.yview)
     y_scroll.pack(side="right", fill="y")
 
-    clear = tk.Button(frame, text="Clear Filter", font=("Futura", 13, 'bold'), fg='#7a7a78', activeforeground='#d1c92a', command=clear_action)
-    back = tk.Button(frame, text="Back", font=("Futura", 13, 'bold'), fg='#7a7a78', activeforeground='#d1c92a', command=lambda:movie_menu)
-    view = tk.Button(frame, text="View", font=("Futura", 13, 'bold'), fg='#7a7a78', activeforeground='#d1c92a', command=view_action)
+    clear = tk.Button(frame, text="Clear Filter", font=("Futura", 15, 'bold'), fg='#7a7a78', activeforeground='#d1c92a', command=clear_action)
+    back = tk.Button(frame, text="Back", font=("Futura", 30, 'bold'), fg='#7a7a78', activeforeground='#d1c92a', command=lambda:movie_menu(frame=frame))
+    view = tk.Button(frame, text="View", font=("Futura", 30, 'bold'), fg='#7a7a78', activeforeground='#d1c92a', command=view_action)
     clear.place(relx=0.15, rely=0.73, anchor="center", relwidth=0.13, height=38)
     back.place(relx=0.25, rely=0.9, anchor="center", relwidth=0.40, height=75)
     view.place(relx=0.76, rely=0.9, anchor="center", relwidth=0.39, height=75)
@@ -415,7 +448,7 @@ def remove_filter(filter_frame, drop_down):
     driver.clear_frame(filter_frame)
     drop_down.set('')
 
-def view_record_connect(table, filter_val, condition):
+def view_record_connect(table, filter_val, condition=None):
     records = ml.view_movie(filter_val, condition)
 
     if type(records) == list and not records:
@@ -440,6 +473,18 @@ def view_record_connect(table, filter_val, condition):
             table.set(idx, 'runtime', records [i][7])
             table.set(idx, 'genre', records [i][8])
 
+    elif filter_val == "MovieID":
+        idx = table.insert('', tk.END)
+        table.set(idx, 'id', records[0][0])
+        table.set(idx, 'title', records[0][1])
+        table.set(idx, 'reldate', records[0][2])
+        table.set(idx, 'prodstudio', records[0][3])
+        table.set(idx, 'budget', records[0][4])
+        table.set(idx, 'earnings', records[0][5])
+        table.set(idx, 'age', records [0][6])
+        table.set(idx, 'runtime', records [0][7])
+        table.set(idx, 'genre', records [0][8])
+    
     elif filter_val == "Production Studio":
         for i in range(len(records)):
             idx = table.insert('', tk.END)
