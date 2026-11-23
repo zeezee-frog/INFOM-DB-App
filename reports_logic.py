@@ -1,5 +1,5 @@
 from tkinter import messagebox
-
+import re
 import driver as driver
 import reports_data as rd
 
@@ -21,3 +21,52 @@ def get_movie_report(start, end):
         result = cursor.fetchall()
 
     return result
+
+def get_filmography_actors():
+    formula = rd.filmographyActors()
+
+    result = []
+    names = []
+
+    with driver.mydb.cursor() as cursor:
+        cursor.execute(formula)
+        result = cursor.fetchall()
+
+    for record in result:
+        names.append(record[1])
+
+    return result, names
+
+def get_filmography_report(actorID, start, end):
+    if actorID is None:
+        messagebox.showerror(title="Missing Actor Error", message="Please choose an Actor/Actress from the dropdown")
+        return False
+
+    start = start.strip()
+    end = end.strip()
+
+    if not re.fullmatch(r"[0-9]{4}", start) or not re.fullmatch(r"[0-9]{4}", end):
+        messagebox.showerror(title="Invalid Year Error", message="Please input the Start Year and End Year as 4-digit years (e.g. 2005)")
+        return False
+
+    if int(start) > int(end):
+        messagebox.showerror(title="Invalid Year Range", message="The Start Year cannot be later than the End Year")
+        return False
+
+    formula = rd.filmographyReport()
+
+    with driver.mydb.cursor() as cursor:
+        cursor.execute(formula, (actorID, int(start), int(end)))
+        result = cursor.fetchall()
+
+    return result
+
+def get_personal_awards(actorID):
+    formula = rd.personalAwards()
+
+    with driver.mydb.cursor() as cursor:
+        cursor.execute(formula, (actorID,))
+        result = cursor.fetchone()
+
+    return result[0]
+
