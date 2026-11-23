@@ -106,4 +106,84 @@ def awards_report_view(report_frame, view_button):
 
 """ FUNCTIONS RELATED TO GENERATING ACTOR FILMOGRAPHY REPORT """
 def filmography_report_view(report_frame, view_button):
-    ...
+    clear_report_frame(report_frame)
+
+    actor_records, actors = r.get_filmography_actors()
+
+    actor_text = tk.Label(report_frame, text = "Actor/Actress",
+    background="#f7eed5", font=("Futura", 25, 'bold'), foreground="#c7b332")
+    actor_drop = ttk.Combobox(report_frame, values=actors, font=("Futura", 20, 'bold'), state='readonly')
+    start_text = tk.Label(report_frame, text="Start Year", background="#f7eed5", font=("Futura", 25, 'bold'), foreground="#c7b332")
+    start_entry = tk.Entry(report_frame, font=("Futura", 20, 'bold'))
+    end_text = tk.Label(report_frame, text="End Year", background="#f7eed5", font=("Futura", 25, 'bold'), foreground="#c7b332")
+    end_entry = tk.Entry(report_frame, font=("Futura", 20, 'bold'))
+
+    actor_text.place(relx=0.07, rely=0.0)
+    actor_drop.place(relx=0.07, rely=0.08, relwidth=0.27, height=30)
+    start_text.place(relx=0.07, rely=0.17)
+    start_entry.place(relx=0.07, rely=0.25, relwidth=0.27, height=30)
+    end_text.place(relx=0.07, rely=0.34)
+    end_entry.place(relx=0.07, rely=0.42, relwidth=0.27, height=30)
+
+    total_movs = tk.Label(report_frame, text="Movies Retrieved:", background="#f7eed5", font=("Futura", 18, 'bold'), foreground="#c7b332")
+    total_awards = tk.Label(report_frame, text="Movie Awards Won:", background="#f7eed5", font=("Futura", 18, 'bold'), foreground="#c7b332")
+    personal_awards = tk.Label(report_frame, text="Personal Awards Won:", background="#f7eed5", font=("Futura", 18, 'bold'), foreground="#c7b332")
+    total_movs.place(relx=0.07, rely=0.55)
+    total_awards.place(relx=0.07, rely=0.65)
+    personal_awards.place(relx=0.07, rely=0.75)
+
+    table_frame = tk.Frame(report_frame, background="black")
+    table_frame.place(relx=0.38, rely=0, relwidth=0.55, relheight=1)
+    table = ttk.Treeview(table_frame, columns=('title', 'date', 'genre', 'character', 'role', 'awards'), show='headings')
+    table.heading('title', text="Movie Title")
+    table.heading('date', text="Release Date")
+    table.heading('genre', text="Genre")
+    table.heading('character', text="Character Name")
+    table.heading('role', text="Role Type")
+    table.heading('awards', text="Movie Awards")
+    table.column('title', width=170)
+    table.column('date', width=100)
+    table.column('genre', width=90)
+    table.column('character', width=140)
+    table.column('role', width=90)
+    table.column('awards', width=100)
+    table.place(relx=0, rely=0, relwidth=1, relheight=1)
+
+    x_scroll = ttk.Scrollbar(table_frame, orient="horizontal", command=table.xview)   
+    x_scroll.pack(side="bottom", fill="x")
+    y_scroll = ttk.Scrollbar(table_frame, orient="vertical", command=table.yview)     
+    y_scroll.pack(side="right", fill="y")
+    table.configure(xscrollcommand=x_scroll.set, yscrollcommand=y_scroll.set)         
+
+    view_button.configure(command=lambda: filmography_report_connect(actor_drop, actor_records, start_entry.get(), end_entry.get(), table, total_movs, total_awards, personal_awards))
+
+def filmography_report_connect(actor_drop, actor_records, start, end, table, total_movs, total_awards, personal_awards):
+    index = actor_drop.current()
+    actorID = None if index == -1 else actor_records[index][0]  
+
+    records = r.get_filmography_report(actorID, start, end)
+
+    if records is False:    
+        return
+
+    table.delete(*table.get_children())
+
+    table_style = ttk.Style()
+    table_style.configure("Treeview", rowheight=25)
+
+    if not records:    
+        table.insert(parent='', index=0, values=("None retrieved", "None retrieved", "None retrieved", "None retrieved", "None retrieved", "None retrieved"))
+        movie_awards = 0
+    else:
+        for record in records:
+            table.insert('', tk.END, values=record)
+
+        movie_awards = sum(record[5] for record in records)
+
+    total_movs.config(text=f"Movies ({start.strip()}-{end.strip()}): {len(records)}")
+    total_awards.config(text=f"Movie Awards Won: {movie_awards}")
+    personal_awards.config(text=f"Personal Awards Won: {r.get_personal_awards(actorID)}")
+
+
+
+
