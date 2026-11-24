@@ -165,6 +165,12 @@ def view_movie(filter, condition):
             tk.messagebox.showerror("Input Error", "Genre cannot be empty.")
             return False
         return md.filter_by_genre(condition) #condition is the genre
+    elif filter == "Budget to Earnings Ratio":
+        if not condition.strip():
+            tk.messagebox.showerror("Input Error", "Budget to Earnings Ratio cannot be empty.")
+            return False
+        return md.filter_by_performance(float(condition)) #condition is the float value
+    
 
 def get_AgeRating(choice):
     if valid_rating(choice):
