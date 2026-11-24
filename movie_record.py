@@ -418,7 +418,7 @@ def movie_view_menu(frame): #filter
     table_frame = tk.Frame(frame, background="black")
     table_frame.place(relx=0.34, rely=0.27, relwidth=0.63, relheight=0.5)
 
-    records = ttk.Treeview(table_frame, columns=('id', 'title', 'reldate', 'prodstudio', 'budget', 'earnings', 'age', 'runtime', 'genre'), show='headings')
+    records = ttk.Treeview(table_frame, columns=('id', 'title', 'reldate', 'prodstudio', 'budget', 'earnings', 'age', 'runtime', 'genre', 'performance'), show='headings')
     records.heading('id', text="MovieID")
     records.heading('title', text="Title")
     records.heading('reldate', text="Release Date")
@@ -428,8 +428,9 @@ def movie_view_menu(frame): #filter
     records.heading('age', text="Age Rating")
     records.heading('runtime', text="Runtime (in Minutes)")
     records.heading('genre', text="Genre")
+    records.heading('performance', text="Budget to Earnings Ratio")
 
-    records.configure(displaycolumns=('id','title', 'reldate', 'prodstudio', 'budget', 'earnings', 'age', 'runtime', 'genre'))
+    records.configure(displaycolumns=('id','title', 'reldate', 'prodstudio', 'budget', 'earnings', 'age', 'runtime', 'genre','performance'))
     records.place(relx=0, rely=0, relwidth=1, relheight=1)
 
     x_scroll= ttk.Scrollbar(table_frame, orient="horizontal", command=records.xview)
@@ -526,3 +527,24 @@ def view_record_connect(table, filter_val, condition=None):
             table.set(idx, 'age', records [i][6])
             table.set(idx, 'runtime', records [i][7])
             table.set(idx, 'genre', records [i][8])
+
+    elif filter_val == "Budget to Earnings Ratio":
+        for i in range(len(records)):
+            idx = table.insert('', tk.END)
+        
+            table.set(idx, 'id', records[i][0])
+            table.set(idx, 'title', records[i][1])
+            table.set(idx, 'reldate', records [i][2])
+            table.set(idx, 'prodstudio', records[i][3])
+            table.set(idx, 'budget', records [i][4])
+            table.set(idx, 'earnings', records[i][5])
+            table.set(idx, 'age', records [i][6])
+            table.set(idx, 'runtime', records [i][7])
+            table.set(idx, 'genre', records [i][8])
+        
+        # gets thje performance ratio and deisplays the column
+            if records[i][4] is not None and records[i][4] != 0 and records[i][5] is not None:
+                ratio = records[i][5] / records[i][4]
+                table.set(idx, 'performance', round(ratio, 2))
+            else:
+                table.set(idx, 'performance', 'N/A')
