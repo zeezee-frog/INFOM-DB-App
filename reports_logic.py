@@ -70,3 +70,59 @@ def get_personal_awards(actorID):
 
     return result[0]
 
+def get_award_organizations():
+
+    formula = rd.awardOrganizations()
+
+    with driver.mydb.cursor() as cursor:
+
+        cursor.execute(formula)
+
+        result = cursor.fetchall()
+
+    return [record[0] for record in result]
+
+
+def get_award_years():
+
+    formula = rd.awardYears()
+
+    with driver.mydb.cursor() as cursor:
+
+        cursor.execute(formula)
+
+        result = cursor.fetchall()
+
+    return [record[0] for record in result]
+
+
+def get_award_report(
+        organization,
+        year):
+
+    formula = rd.awardReport()
+
+    with driver.mydb.cursor() as cursor:
+
+        cursor.execute(
+            formula,
+            (organization, year)
+        )
+
+        report = cursor.fetchall()
+
+        cursor.execute(
+            rd.awardCategoryTotals(),
+            (organization, year)
+        )
+
+        summary = cursor.fetchall()
+
+        cursor.execute(
+            rd.awardTotal(),
+            (organization, year)
+        )
+
+        total = cursor.fetchone()[0]
+
+    return report, summary, total

@@ -10,7 +10,7 @@ def report_main_view(frame):
     report_frame = tk.Frame(frame, background="#f7eed5")
     text = tk.Label(frame, text="Generate Reports", background="#f7eed5", font=("Futura", 50, 'bold'), foreground="#c7b332")
     movie = tk.Button(frame, text="Movie", font=("Futura", 15, 'bold'), fg='#7a7a78', activeforeground='#d1c92a', command=lambda: movie_report_view(report_frame, view))
-    awards = tk.Button(frame, text="Awards", font=("Futura", 15, 'bold'), fg='#7a7a78', activeforeground='#d1c92a')
+    awards = tk.Button(frame, text="Awards", font=("Futura", 15, 'bold'), fg='#7a7a78', activeforeground='#d1c92a', command=lambda: awards_report_view(report_frame, view))
     actor = tk.Button(frame, text="Actor Filmography", font=("Futura", 15, 'bold'), fg='#7a7a78', activeforeground='#d1c92a')
     back = tk.Button(frame, text="Back", font=("Futura", 15, 'bold'), fg='#7a7a78', activeforeground='#d1c92a', command=lambda: m.main_menu(frame=frame))
     clear = tk.Button(frame, text="Clear View", font=("Futura", 15, 'bold'), fg='#7a7a78', activeforeground='#d1c92a', command=lambda: clear_report_frame(report_frame))
@@ -101,8 +101,187 @@ def movie_report_connect(start, end, table, num_movs):
 
 """ FUNCTIONS RELATED TO GENERATING AWARDS REPORT """
 def awards_report_view(report_frame, view_button):
-    ...
 
+    clear_report_frame(
+        report_frame
+    )
+
+    organizations = (
+        r.get_award_organizations()
+    )
+
+    years = (
+        r.get_award_years()
+    )
+
+    org_text = tk.Label(
+        report_frame,
+        text="Organization",
+        background="#f7eed5",
+        font=("Futura",25,'bold'),
+        foreground="#c7b332"
+    )
+
+    org_drop = ttk.Combobox(
+        report_frame,
+        values=organizations,
+        state='readonly'
+    )
+
+    year_text = tk.Label(
+        report_frame,
+        text="Year",
+        background="#f7eed5",
+        font=("Futura",25,'bold'),
+        foreground="#c7b332"
+    )
+
+    year_drop = ttk.Combobox(
+        report_frame,
+        values=years,
+        state='readonly'
+    )
+
+    org_text.place(
+        relx=0.05,
+        rely=0.05
+    )
+
+    org_drop.place(
+        relx=0.05,
+        rely=0.13,
+        relwidth=0.25
+    )
+
+    year_text.place(
+        relx=0.05,
+        rely=0.25
+    )
+
+    year_drop.place(
+        relx=0.05,
+        rely=0.33,
+        relwidth=0.25
+    )
+
+    total_lbl = tk.Label(
+        report_frame,
+        text="Total Awards: 0",
+        background="#f7eed5",
+        font=("Futura",18,'bold'),
+        foreground="#c7b332"
+    )
+
+    total_lbl.place(
+        relx=0.05,
+        rely=0.55
+    )
+
+    summary_box = tk.Listbox(
+        report_frame
+    )
+
+    summary_box.place(
+        relx=0.05,
+        rely=0.65,
+        relwidth=0.25,
+        relheight=0.25
+    )
+
+    table_frame = tk.Frame(
+        report_frame,
+        background="black"
+    )
+
+    table_frame.place(
+        relx=0.38,
+        rely=0,
+        relwidth=0.55,
+        relheight=1
+    )
+
+    table = ttk.Treeview(
+        table_frame,
+        columns=(
+            'category',
+            'type',
+            'recipient'
+        ),
+        show='headings'
+    )
+
+    table.heading(
+        'category',
+        text="Award Category"
+    )
+
+    table.heading(
+        'type',
+        text="Award Type"
+    )
+
+    table.heading(
+        'recipient',
+        text="Recipient"
+    )
+
+    table.place(
+        relx=0,
+        rely=0,
+        relwidth=1,
+        relheight=1
+    )
+
+    view_button.configure(
+        command=lambda:
+        awards_report_connect(
+            org_drop.get(),
+            year_drop.get(),
+            table,
+            summary_box,
+            total_lbl
+        )
+    )
+
+def awards_report_connect(organization, year, table, summary_box, total_lbl):
+
+    result = r.get_award_report(
+        organization,
+        year
+    )
+
+    if not result:
+        return
+
+    report, summary, total = result
+
+    table.delete(
+        *table.get_children()
+    )
+
+    summary_box.delete(
+        0,
+        tk.END
+    )
+
+    for row in report:
+
+        table.insert(
+            '',
+            tk.END,
+            values=row
+        )
+
+    total_lbl.config(
+        text=f"Total Awards: {total}"
+    )
+
+    for category, count in summary:
+
+        summary_box.insert(
+            tk.END,
+            f"{category}: {count}"
+        )
 
 """ FUNCTIONS RELATED TO GENERATING ACTOR FILMOGRAPHY REPORT """
 def filmography_report_view(report_frame, view_button):
