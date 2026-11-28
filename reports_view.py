@@ -11,7 +11,7 @@ def report_main_view(frame):
     text = tk.Label(frame, text="Generate Reports", background="#f7eed5", font=("Futura", 50, 'bold'), foreground="#c7b332")
     movie = tk.Button(frame, text="Movie", font=("Futura", 15, 'bold'), fg='#7a7a78', activeforeground='#d1c92a', command=lambda: movie_report_view(report_frame, view))
     awards = tk.Button(frame, text="Awards", font=("Futura", 15, 'bold'), fg='#7a7a78', activeforeground='#d1c92a')
-    actor = tk.Button(frame, text="Actor Filmography", font=("Futura", 15, 'bold'), fg='#7a7a78', activeforeground='#d1c92a')
+    actor = tk.Button(frame, text="Actor Filmography", font=("Futura", 15, 'bold'), fg='#7a7a78', activeforeground='#d1c92a', command=lambda: filmography_report_view(report_frame, view))
     back = tk.Button(frame, text="Back", font=("Futura", 15, 'bold'), fg='#7a7a78', activeforeground='#d1c92a', command=lambda: m.main_menu(frame=frame))
     clear = tk.Button(frame, text="Clear View", font=("Futura", 15, 'bold'), fg='#7a7a78', activeforeground='#d1c92a', command=lambda: clear_report_frame(report_frame))
     view = tk.Button(frame, text="View Report", font=("Futura", 15, 'bold'), fg='#7a7a78', activeforeground='#d1c92a')
@@ -183,7 +183,5 @@ def filmography_report_connect(actor_drop, actor_records, start, end, table, tot
     total_movs.config(text=f"Movies ({start.strip()}-{end.strip()}): {len(records)}")
     total_awards.config(text=f"Movie Awards Won: {movie_awards}")
     personal_awards.config(text=f"Personal Awards Won: {r.get_personal_awards(actorID)}")
-
-
 
 
