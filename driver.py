@@ -10,7 +10,6 @@ from dotenv import load_dotenv  # Installation: pip install python-dotenv OR pip
                                 # DB_USER=root
                                 # DB_PASSWORD=*put your password here*
                                 # DB_NAME=letterboxd
-autocommit = True
 
 load_dotenv()
 
@@ -18,13 +17,14 @@ mydb = mysql.connector.connect(     # Establish a connection with the server
     host=os.getenv("DB_HOST", "localhost"),
     user=os.getenv("DB_USER", "root"),
     password=os.getenv("DB_PASSWORD", ""),
-    database=os.getenv("DB_NAME", "letterboxd")
+    database=os.getenv("DB_NAME", "letterboxd"),
+    autocommit = True
 )
 
 def clear_frame(frame):
     for widget in frame.winfo_children():
         widget.destroy()
-    # Reset any leftover grid configuration from the previous menu
+    # This loop resets any leftover grid configuration from the previous menu
     for i in range(10):
         frame.rowconfigure(i, weight=0, uniform='', minsize=0)
         frame.columnconfigure(i, weight=0, uniform='', minsize=0)
