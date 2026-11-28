@@ -104,7 +104,7 @@ VALUES
 	(2,'Project Hail Mary','2026-03-09','Amazon MGM',200000000,684451526,'PG-13',156,'Sci-Fi'),
 	(3,'Wolfs','2024-09-27','Apple Originals',200000000,738572693,'R',108,'Comedy'),
 	(4,'The Odyssey','2026-07-17','Universal Studios',250000000,1799231435,'R',172,'Action'),
-	(5,'Ocean\'s Eleven','2001-12-07','Warner Bros',85000000,450915510,'PG-13',116,'Thriller\r'),
+	(5,'Ocean\'s Eleven','2001-12-07','Warner Bros',85000000,450915510,'PG-13',116,'Thriller'),
 	(6,'Weapons','2025-08-08','New Line Cinema',38000000,270072492,'R',128,'Horror'),
 	(8,'Once Upon A Time In...Hollywood','2023-07-26','Columbias Pictures',90000000,409736746,'R',161,'Comedy'),
 	(9,'The Fall Guy','2024-05-03','87North',130000000,181073291,'PG-13',126,'Action'),
