@@ -8,7 +8,8 @@ mydb = mysql.connector.connect(
     host=os.getenv("DB_HOST"),
     user=os.getenv("DB_USER"),
     password=os.getenv("DB_PASSWORD",""),
-    database=os.getenv("DB_NAME","letterboxd")
+    database=os.getenv("DB_NAME","letterboxd"),
+    autocommit=True
 )
 
 mycursor = mydb.cursor()
@@ -85,7 +86,7 @@ def get_all():
 #FILTERS
 
 def filter_by_id(movID):
-    sql = "SELECT * FROM MOvies WHERE MovieID = %s"
+    sql = "SELECT * FROM Movies WHERE MovieID = %s"
     val = (movID,)
     mycursor.execute(sql, val)
     result = mycursor.fetchall()
