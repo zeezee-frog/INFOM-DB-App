@@ -8,8 +8,6 @@ from tkinter import messagebox
 def get_movie(movieId):
     if(movieId <= 0):
         return False
-    elif(movieId > md.get_count()):
-        return False
     else:
         return md.get_movie(movieId)
 
@@ -141,7 +139,6 @@ def delete_movie(movieId):
     md.delete_movie(movieId)
     return True
 
-#remove
 def view_movie(filter, condition):
     if filter == "" and condition is None:
         return md.get_all()
