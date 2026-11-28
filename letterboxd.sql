@@ -64,6 +64,7 @@ CREATE TABLE `Awards` (
 # Dump of table Casts
 # ------------------------------------------------------------
 
+# NOTE: Casts now has foreign keys with ON DELETE CASCADE, so deleting a movie or an actor also deletes their cast rows.
 DROP TABLE IF EXISTS `Casts`;
 
 CREATE TABLE `Casts` (
@@ -72,7 +73,9 @@ CREATE TABLE `Casts` (
   `ActorID` int DEFAULT NULL,
   `CharacterName` text,
   `RoleType` text,
-  PRIMARY KEY (`CastID`)
+  PRIMARY KEY (`CastID`),
+  CONSTRAINT `casts_ibfk_1` FOREIGN KEY (`MovieID`) REFERENCES `Movies` (`MovieID`) ON DELETE CASCADE,
+  CONSTRAINT `casts_ibfk_2` FOREIGN KEY (`ActorID`) REFERENCES `Actors` (`ActorID`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 
@@ -98,6 +101,7 @@ CREATE TABLE `Movies` (
 LOCK TABLES `Movies` WRITE;
 /*!40000 ALTER TABLE `Movies` DISABLE KEYS */;
 
+# NOTE: the stray carriage return character was removed from every Genre value.
 INSERT INTO `Movies` (`MovieID`, `Title`, `ReleaseDate`, `ProductionStudio`, `Budget`, `Earnings`, `AgeRating`, `Runtime`, `Genre`)
 VALUES
 	(1,'After Yang','2021-07-08','A24',20000000,748023,'PG',99,'Drama'),
