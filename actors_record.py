@@ -218,7 +218,7 @@ def actors_delete_menu(frame):
     id_drop.place(relx=0.07, rely=0.27, relwidth=0.4)
 
     # Current attributes of selected Actor
-    text_features = tk.Label(frame, text="Attributes", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
+    text_features = tk.Label(frame, text="Current Attributes", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
     text_features.place(relx=0.53, rely=0.2)
     features = tk.Listbox(frame, font=("Futura", 20, 'bold'))
     features.place(relx=0.53, rely=0.27, relwidth=0.403, relheight=0.47)
