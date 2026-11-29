@@ -35,3 +35,73 @@ def personalAwards():
               FROM Awards
               WHERE RecipientActorID = %s
            """
+
+def awardOrganizations():
+
+    return """
+        SELECT DISTINCT Organization
+        FROM Awards
+        ORDER BY Organization
+    """
+
+def awardYears():
+
+    return """
+        SELECT DISTINCT Year
+        FROM Awards
+        ORDER BY Year DESC
+    """
+
+def awardReport():
+
+    return """
+        SELECT
+            aw.AwardCategory,
+            aw.AwardType,
+
+            CASE
+                WHEN aw.RecipientActorID IS NOT NULL
+                    THEN a.Name
+                ELSE m.Title
+            END AS Recipient
+
+        FROM Awards aw
+
+        LEFT JOIN Actors a
+            ON aw.RecipientActorID = a.ActorID
+
+        LEFT JOIN Movies m
+            ON aw.RecipientMovieID = m.MovieID
+
+        WHERE aw.Organization = %s
+        AND aw.Year = %s
+
+        ORDER BY aw.AwardCategory
+    """
+
+def awardCategoryTotals():
+
+    return """
+        SELECT AwardCategory,
+               COUNT(*)
+
+        FROM Awards
+
+        WHERE Organization = %s
+        AND Year = %s
+
+        GROUP BY AwardCategory
+
+        ORDER BY AwardCategory
+    """
+
+def awardTotal():
+
+    return """
+        SELECT COUNT(*)
+
+        FROM Awards
+
+        WHERE Organization = %s
+        AND Year = %s
+    """
