@@ -62,6 +62,7 @@ def movie_report_view(report_frame, view_button):
     x_scroll.pack(side="bottom", fill="x")
     y_scroll = ttk.Scrollbar(table_frame, orient="vertical", command=table.yview)     # Vertical scrollbar for Table
     y_scroll.pack(side="right", fill="y")
+    table.configure(xscrollcommand=x_scroll.set, yscrollcommand=y_scroll.set)         
 
     view_button.configure(command=lambda: movie_report_connect(start_entry.get(), end_entry.get(), table, num_movs))
 
