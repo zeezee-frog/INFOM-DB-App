@@ -93,7 +93,6 @@ def movie_add_menu(frame):
         if ml.add_movie(title.get(), relDate.get(), prodStudio.get(), budget.get(), earnings.get(), ageRating.get(), runtime.get(), genre.get()):
             tk.messagebox.showinfo("Success", "Movie record added successfully.")
         else:
-            tk.messagebox.showerror("Error", "Failed to add movie record. Please check your input.")
             return
 
         nonlocal studios, genres
@@ -195,10 +194,8 @@ def movie_update_menu(frame):
             tk.messagebox.showerror("Error", "Please select a movie to update.")
             return
 
-        if ml.update_movie(updId, title.get(), relDate.get(), prodStudio.get(), budget.get(), earnings.get(), ageRating.get(), runtime.get(), genre.get()):
-            tk.messagebox.showinfo("Success", "Movie record updated successfully.")
-        else:
-            tk.messagebox.showerror("Error", "Failed to update movie record. Please check your input.")
+        if not ml.update_movie(updId, title.get(), relDate.get(), prodStudio.get(), budget.get(), earnings.get(), ageRating.get(), runtime.get(), genre.get()):
+            return
 
         nonlocal records, movies, studios, genres
 
@@ -221,6 +218,8 @@ def movie_update_menu(frame):
 
         movie_id_drop['values'] = movies
         movie_id_drop.set('')
+
+        tk.messagebox.showinfo("Success", "Movie record updated successfully.")
 
     text_movieId = tk.Label(frame, text="Choose a Movie", background="#f7eed5", foreground="#c7b332", font=("Futura", 30, 'bold'))
     text_movieId.place(relx=0.07, rely=0.2)
@@ -299,7 +298,6 @@ def movie_delete_menu(frame):
     def delete_record(movieId):
         nonlocal delId
         if not ml.delete_movie(delId):
-            tk.messagebox.showerror("Error", "Failed to delete movie record.")
             return
 
         attributes.delete(0, tk.END)
