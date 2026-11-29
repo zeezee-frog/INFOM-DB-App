@@ -4,7 +4,7 @@ import driver as driver
 import reports_data as rd
 
 def get_movie_report(start, end):
-    if not start.isdigit() or not end.istdigit():
+    if not start.isdigit() or not end.isdigit():
         messagebox.showerror(title="Invalid Input", message="Please put a valid input for both the start and end years")
         return False
 
