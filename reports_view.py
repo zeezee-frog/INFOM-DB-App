@@ -1,5 +1,6 @@
 import tkinter as tk
 from tkinter import ttk
+from tkinter import messagebox
 import driver as driver
 import main_menu as m
 import reports_logic as r
@@ -232,6 +233,33 @@ def awards_report_view(report_frame, view_button):
         relwidth=1,
         relheight=1
     )
+    
+    x_scroll = ttk.Scrollbar(
+    table_frame,
+    orient="horizontal",
+    command=table.xview
+    )
+
+    x_scroll.pack(
+        side="bottom",
+        fill="x"
+    )
+
+    y_scroll = ttk.Scrollbar(
+        table_frame,
+        orient="vertical",
+        command=table.yview
+    )
+
+    y_scroll.pack(
+        side="right",
+        fill="y"
+    )
+
+    table.configure(
+        xscrollcommand=x_scroll.set,
+        yscrollcommand=y_scroll.set
+    )
 
     view_button.configure(
         command=lambda:
@@ -244,11 +272,30 @@ def awards_report_view(report_frame, view_button):
         )
     )
 
-def awards_report_connect(organization, year, table, summary_box, total_lbl):
+def awards_report_connect(
+        organization,
+        year,
+        table,
+        summary_box,
+        total_lbl):
+
+    if organization == "":
+        messagebox.showerror(
+            "Missing Organization",
+            "Please select an organization."
+        )
+        return
+
+    if year == "":
+        messagebox.showerror(
+            "Missing Year",
+            "Please select a year."
+        )
+        return
 
     result = r.get_award_report(
         organization,
-        year
+        int(year)
     )
 
     if not result:
@@ -256,14 +303,25 @@ def awards_report_connect(organization, year, table, summary_box, total_lbl):
 
     report, summary, total = result
 
-    table.delete(
-        *table.get_children()
-    )
+    table.delete(*table.get_children())
 
     summary_box.delete(
         0,
         tk.END
     )
+
+    if len(report) == 0:
+
+        total_lbl.config(
+            text="Total Awards: 0"
+        )
+
+        messagebox.showinfo(
+            "No Results",
+            "No awards found for the selected organization and year."
+        )
+
+        return
 
     for row in report:
 

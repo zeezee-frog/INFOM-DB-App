@@ -189,95 +189,9 @@ def awards_add_menu(frame):
 
     text.place(relx=0.5, rely=0.08, anchor="center")
 
-    category_text = tk.Label(
-        frame,
-        text="Award Category",
-        background="#f7eed5",
-        foreground="#c7b332",
-        font=("Futura", 30, 'bold')
-    )
-
-    category_text.place(relx=0.07, rely=0.16)
-
-    category = tk.Entry(
-        frame,
-        font=("Futura", 20, 'bold')
-    )
-
-    category.place(
-        relx=0.07,
-        rely=0.23,
-        relwidth=0.37,
-        height=40
-    )
-
-    type_text = tk.Label(
-        frame,
-        text="Award Type",
-        background="#f7eed5",
-        foreground="#c7b332",
-        font=("Futura", 30, 'bold')
-    )
-
-    type_text.place(relx=0.55, rely=0.16)
-
-    type_drop = ttk.Combobox(
-        frame,
-        values=award_types,
-        state='readonly',
-        font=("Futura", 18, 'bold')
-    )
-
-    type_drop.place(
-        relx=0.55,
-        rely=0.23,
-        relwidth=0.37,
-        height=40
-    )
-
-    org_text = tk.Label(
-        frame,
-        text="Organization",
-        background="#f7eed5",
-        foreground="#c7b332",
-        font=("Futura", 30, 'bold')
-    )
-
-    org_text.place(relx=0.07, rely=0.34)
-
-    organization = tk.Entry(
-        frame,
-        font=("Futura", 20, 'bold')
-    )
-
-    organization.place(
-        relx=0.07,
-        rely=0.41,
-        relwidth=0.37,
-        height=40
-    )
-
-    year_text = tk.Label(
-        frame,
-        text="Year (YYYY-MM-DD)",
-        background="#f7eed5",
-        foreground="#c7b332",
-        font=("Futura", 30, 'bold')
-    )
-
-    year_text.place(relx=0.55, rely=0.34)
-
-    year = tk.Entry(
-        frame,
-        font=("Futura", 20, 'bold')
-    )
-
-    year.place(
-        relx=0.55,
-        rely=0.41,
-        relwidth=0.37,
-        height=40
-    )
+    # ==================================================
+    # RECIPIENT TYPE (MUST BE CHOSEN FIRST)
+    # ==================================================
 
     recipient_type_text = tk.Label(
         frame,
@@ -287,7 +201,10 @@ def awards_add_menu(frame):
         font=("Futura", 30, 'bold')
     )
 
-    recipient_type_text.place(relx=0.07, rely=0.52)
+    recipient_type_text.place(
+        relx=0.07,
+        rely=0.16
+    )
 
     recipient_type = ttk.Combobox(
         frame,
@@ -298,7 +215,116 @@ def awards_add_menu(frame):
 
     recipient_type.place(
         relx=0.07,
-        rely=0.59,
+        rely=0.23,
+        relwidth=0.37,
+        height=40
+    )
+
+    # ==================================================
+    # AWARD DETAILS
+    # ==================================================
+
+    category_text = tk.Label(
+        frame,
+        text="Award Category",
+        background="#f7eed5",
+        foreground="#c7b332",
+        font=("Futura", 25, 'bold')
+    )
+
+    category_text.place(
+        relx=0.07,
+        rely=0.58
+    )
+
+    category = tk.Entry(
+        frame,
+        font=("Futura", 18, 'bold'),
+        state='disabled'
+    )
+
+    category.place(
+        relx=0.07,
+        rely=0.64,
+        relwidth=0.37,
+        height=40
+    )
+
+    type_text = tk.Label(
+        frame,
+        text="Award Type",
+        background="#f7eed5",
+        foreground="#c7b332",
+        font=("Futura", 25, 'bold')
+    )
+
+    type_text.place(
+        relx=0.55,
+        rely=0.58
+    )
+
+    type_drop = ttk.Combobox(
+        frame,
+        values=award_types,
+        state='disabled',
+        font=("Futura", 18, 'bold')
+    )
+
+    type_drop.place(
+        relx=0.55,
+        rely=0.64,
+        relwidth=0.37,
+        height=40
+    )
+
+    org_text = tk.Label(
+        frame,
+        text="Organization",
+        background="#f7eed5",
+        foreground="#c7b332",
+        font=("Futura", 25, 'bold')
+    )
+
+    org_text.place(
+        relx=0.07,
+        rely=0.73
+    )
+
+    organization = tk.Entry(
+        frame,
+        font=("Futura", 18, 'bold'),
+        state='disabled'
+    )
+
+    organization.place(
+        relx=0.07,
+        rely=0.79,
+        relwidth=0.37,
+        height=40
+    )
+
+    year_text = tk.Label(
+        frame,
+        text="Year (YYYY)",
+        background="#f7eed5",
+        foreground="#c7b332",
+        font=("Futura", 25, 'bold')
+    )
+
+    year_text.place(
+        relx=0.55,
+        rely=0.73
+    )
+
+    year = tk.Entry(
+        frame,
+        font=("Futura", 18, 'bold'),
+        state='disabled'
+    )
+
+    year.place(
+        relx=0.55,
+        rely=0.79,
         relwidth=0.37,
         height=40
     )
@@ -309,10 +335,10 @@ def awards_add_menu(frame):
     )
 
     recipient_frame.place(
-        relx=0.50,
-        rely=0.50,
-        relwidth=0.45,
-        relheight=0.27
+        relx=0.07,
+        rely=0.31,
+        relwidth=0.85,
+        relheight=0.22
     )
 
     recipient_widgets = {
@@ -324,6 +350,14 @@ def awards_add_menu(frame):
 
 
     def change_recipient(event):
+
+        category.config(state='normal')
+
+        type_drop.config(state='readonly')
+
+        organization.config(state='normal')
+
+        year.config(state='normal')
 
         driver.clear_frame(recipient_frame)
 
@@ -464,6 +498,14 @@ def awards_add_menu(frame):
         recipient_type.set('')
 
         driver.clear_frame(recipient_frame)
+        
+        category.config(state='disabled')
+
+        type_drop.config(state='disabled')
+
+        organization.config(state='disabled')
+
+        year.config(state='disabled')
 
         messagebox.showinfo(
             message="Successfully added Award Record"
@@ -585,37 +627,95 @@ def awards_update_menu(frame):
         load_attributes
     )
 
-    """ FIX GUI TO INTEGRATE WITH PROPER LOGIC BELOW THIS LINE """
+    category_lbl = tk.Label(
+        frame,
+        text="Award Category",
+        background="#f7eed5",
+        foreground="#c7b332",
+        font=("Futura", 18, 'bold')
+    )
     
-    category = tk.Entry(frame)
-    category.place(relx=0.07, rely=0.50, relwidth=0.20)
+    category_lbl.place(
+        relx=0.53,
+        rely=0.18
+    )
+
+    category = tk.Entry(
+        frame,  
+        font=("Futura", 14, 'bold')
+    )
+    category.place(
+        relx=0.53,
+        rely=0.23,
+        relwidth=0.18
+    )
+
+    type_lbl = tk.Label(
+        frame,
+        text="Award Type",
+        background="#f7eed5",
+        foreground="#c7b332",
+        font=("Futura", 18, 'bold')
+    )
+    type_lbl.place(
+        relx=0.75,
+        rely=0.18
+    )
 
     type_drop = ttk.Combobox(
         frame,
         values=award_types,
-        state='readonly'
+        state='readonly',
+        font=("Futura", 14, 'bold')
     )
-
     type_drop.place(
-        relx=0.30,
-        rely=0.50,
-        relwidth=0.20
+        relx=0.75,
+        rely=0.23,
+        relwidth=0.18
     )
 
-    organization = tk.Entry(frame)
+    organization_lbl = tk.Label(
+        frame,
+        text="Organization",
+        background="#f7eed5",
+        foreground="#c7b332",
+        font=("Futura", 18, 'bold')
+    )
+    organization_lbl.place(
+        relx=0.53,
+        rely=0.38
+    )
 
+    organization = tk.Entry(
+        frame,
+        font=("Futura", 14, 'bold')
+    )
     organization.place(
         relx=0.53,
-        rely=0.50,
-        relwidth=0.20
+        rely=0.43,
+        relwidth=0.18
     )
 
-    year = tk.Entry(frame)
+    year_lbl = tk.Label(
+        frame,
+        text="Year",
+        background="#f7eed5",
+        foreground="#c7b332",
+        font=("Futura", 18, 'bold')
+    )
+    year_lbl.place(
+        relx=0.75,
+        rely=0.38
+    )
 
+    year = tk.Entry(
+        frame,
+        font=("Futura", 14, 'bold')
+    )
     year.place(
-        relx=0.76,
-        rely=0.50,
-        relwidth=0.15
+        relx=0.75,
+        rely=0.43,
+        relwidth=0.18
     )
 
     def update_connect():
@@ -665,7 +765,7 @@ def awards_update_menu(frame):
 
     update_btn = tk.Button(
         frame,
-        text="Update",
+        text="Update Record",
         font=("Futura", 30, 'bold'),
         fg='#7a7a78', activeforeground='#d1c92a',
         command=update_connect
@@ -796,7 +896,7 @@ def awards_delete_menu(frame):
 
     delete_btn = tk.Button(
         frame,
-        text="Delete",
+        text="Delete Record",
         font=("Futura", 30, 'bold'), fg='#7a7a78', activeforeground='#d1c92a',
         command=delete_connect
     )
@@ -947,29 +1047,66 @@ def awards_view_menu(frame):
         "AssociatedMovieID"
     )
 
-    tree = ttk.Treeview(
+    table_frame = tk.Frame(
         frame,
+        bg="#f7eed5"
+    )
+
+    table_frame.place(
+        relx=0.03,
+        rely=0.30,
+        relwidth=0.94,
+        relheight=0.48
+    )
+
+    tree = ttk.Treeview(
+        table_frame,
         columns=columns,
         show='headings'
     )
 
     for col in columns:
-
         tree.heading(
             col,
             text=col
         )
-
         tree.column(
             col,
             width=120
         )
 
-    tree.pack(
-        fill="both",
-        expand=True,
-        padx=20,
-        pady=(120, 20)
+    tree.place(
+        relx=0,
+        rely=0,
+        relwidth=1,
+        relheight=1
+    )
+
+    x_scroll = ttk.Scrollbar(
+        table_frame,
+        orient="horizontal",
+        command=tree.xview
+    )
+
+    x_scroll.pack(
+        side="bottom",
+        fill="x"
+    )
+
+    y_scroll = ttk.Scrollbar(
+        table_frame,
+        orient="vertical",
+        command=tree.yview
+    )
+
+    y_scroll.pack(
+        side="right",
+        fill="y"
+    )
+
+    tree.configure(
+        xscrollcommand=x_scroll.set,
+        yscrollcommand=y_scroll.set
     )
 
     # =========================
@@ -1026,22 +1163,18 @@ def awards_view_menu(frame):
         bg="#f7eed5"
     )
 
-    controls.pack(
-        fill='x'
+    controls.place(
+        relx=0.03,
+        rely=0.82,
+        relwidth=0.94,
+        relheight=0.10
     )
 
     refresh = tk.Button(
         controls,
         text="Refresh",
         font=("Futura", 18, 'bold'),
-        command=lambda:
-            refresh_records(tree)
-    )
-
-    refresh.pack(
-        side='left',
-        padx=10,
-        pady=10
+        command=lambda: refresh_records(tree)
     )
 
     filter_btn = tk.Button(
@@ -1051,31 +1184,38 @@ def awards_view_menu(frame):
         command=filter_records
     )
 
-    filter_btn.pack(
-        side='left',
-        padx=10,
-        pady=10
-    )
-
     back = tk.Button(
         controls,
         text="Back",
         font=("Futura", 18, 'bold'),
-        command=lambda:
-            awards_main_menu(frame)
+        command=lambda: awards_main_menu(frame)
     )
 
-    back.pack(
-        side='right',
-        padx=10,
-        pady=10
+    refresh.place(
+        relx=0.02,
+        rely=0.10,
+        relwidth=0.18,
+        relheight=0.80
+    )
+
+    filter_btn.place(
+        relx=0.23,
+        rely=0.10,
+        relwidth=0.18,
+        relheight=0.80
+    )
+
+    back.place(
+        relx=0.80,
+        rely=0.10,
+        relwidth=0.18,
+        relheight=0.80
     )
 
 
 def refresh_records(tree):
 
-    for row in tree.get_children():
-        tree.delete(row)
+    tree.delete(*tree.get_children())
 
     result = a.view_award("", "")
 

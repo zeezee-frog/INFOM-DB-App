@@ -377,14 +377,16 @@ def view_award(filter_val, condition):
 
         return result
 
-    if filter_val == "AwardID":
+    if condition == "":
 
-        if condition == "":
-            messagebox.showerror(
-                title="Missing AwardID",
-                message="Please choose an AwardID"
-            )
-            return False
+        messagebox.showerror(
+            title="Missing Filter Value",
+            message="Please select a value."
+        )
+
+        return False
+
+    if filter_val == "AwardID":
 
         formula = ad.viewAwardID()
 
@@ -403,8 +405,10 @@ def view_award(filter_val, condition):
     elif filter_val == "Year":
 
         formula = ad.viewYearFilter()
+        condition = int(condition)
 
     else:
+
         return False
 
     with driver.mydb.cursor() as cursor:

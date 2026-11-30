@@ -100,6 +100,22 @@ def get_award_report(
         organization,
         year):
 
+    if organization == "":
+        messagebox.showerror(
+            title="Missing Organization",
+            message="Please select an organization."
+        )
+        return False
+
+    if year == "":
+        messagebox.showerror(
+            title="Missing Year",
+            message="Please select a year."
+        )
+        return False
+
+    year = int(year)
+
     formula = rd.awardReport()
 
     with driver.mydb.cursor() as cursor:
