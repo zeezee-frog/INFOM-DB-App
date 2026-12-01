@@ -428,13 +428,24 @@ def movie_view_menu(frame): #filter
     records.heading('genre', text="Genre")
     records.heading('performance', text="Budget to Earnings Ratio")
 
-    records.configure(displaycolumns=('id','title', 'reldate', 'prodstudio', 'budget', 'earnings', 'age', 'runtime', 'genre','performance'))
-    records.place(relx=0, rely=0, relwidth=1, relheight=1)
+    records.configure(displaycolumns=('id','title', 'reldate', 'prodstudio', 'budget', 'earnings', 'age', 'runtime', 'genre')) 
+    records.column('id', width=60, stretch=False)  
+    records.column('title', width=180, stretch=False)
+    records.column('reldate', width=100, stretch=False)  
+    records.column('prodstudio', width=170, stretch=False)  
+    records.column('budget', width=100, stretch=False) 
+    records.column('earnings', width=110, stretch=False) 
+    records.column('age', width=90, stretch=False) 
+    records.column('runtime', width=140, stretch=False)  
+    records.column('genre', width=100, stretch=False)  
+    records.column('performance', width=150, stretch=False) 
+    records.place(relx=0, rely=0, relwidth=1, relheight=1, width=-18, height=-18)    
 
     x_scroll= ttk.Scrollbar(table_frame, orient="horizontal", command=records.xview)
     x_scroll.pack(side="bottom", fill="x")
     y_scroll= ttk.Scrollbar(table_frame, orient="vertical", command=records.yview)
     y_scroll.pack(side="right", fill="y")
+    records.configure(xscrollcommand=x_scroll.set, yscrollcommand=y_scroll.set) 
 
     clear = tk.Button(frame, text="Clear Filter", font=("Futura", 15, 'bold'), fg='#7a7a78', activeforeground='#d1c92a', command=clear_action)
     back = tk.Button(frame, text="Back", font=("Futura", 30, 'bold'), fg='#7a7a78', activeforeground='#d1c92a', command=lambda:movie_menu(frame=frame))
@@ -448,6 +459,11 @@ def remove_filter(filter_frame, drop_down):
     drop_down.set('')
 
 def view_record_connect(table, filter_val, condition=None):
+    if filter_val == "Budget to Earnings Ratio":  
+        table.configure(displaycolumns=('id', 'title', 'budget', 'earnings', 'performance')) 
+    else:  
+        table.configure(displaycolumns=('id', 'title', 'reldate', 'prodstudio', 'budget', 'earnings', 'age', 'runtime', 'genre'))  
+    table.xview_moveto(0) 
     records = ml.view_movie(filter_val, condition)
 
     if type(records) == list and not records:
