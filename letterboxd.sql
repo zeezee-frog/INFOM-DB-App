@@ -93,7 +93,7 @@ VALUES
 	(1,'Alfred P. Sloan Feature Film Prize','Festival','Sundance',2022,NULL,1,NULL),
 	(2,'Best Actor','Critics','New York Film Critics Circle',2022,3,NULL,1),
 	(3,'Best Supporting Actor','Critics','Los Angeles Film Critics Association',2008,17,NULL,11),
-	(4,'Best Supporting Actor','Industry','Oscars ',2020,6,NULL,8),
+	(4,'Best Supporting Actor','Industry','Oscars',2020,6,NULL,8),
 	(5,'Best Motion Picture - Musical or Comedy','Industry','Golden Globe Awards',2020,NULL,8,NULL),
 	(6,'Best Supporting Actor','Industry','Golden Globe Awards',2020,6,NULL,8),
 	(7,'Fanheart3 Award','Audience','Venice International Film Festival',2024,5,NULL,3),
