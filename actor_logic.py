@@ -206,4 +206,4 @@ def get_orgs():
         cursor.execute(formula)
         result = cursor.fetchall()
 
-    return result
+    return [row[0] for row in result]
