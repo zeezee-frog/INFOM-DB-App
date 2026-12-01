@@ -1,6 +1,7 @@
 import tkinter as tk
 from tkinter import ttk
 from tkinter import messagebox
+from tkinter import font as tkfont
 import driver as driver
 import main_menu as m
 import reports_logic as r
@@ -30,6 +31,10 @@ def report_main_view(frame):
 def clear_report_frame(report_frame):
     driver.clear_frame(report_frame)
 
+def fit_column(table, column, texts, minimum):
+    table_font = tkfont.nametofont("TkDefaultFont") 
+    widest = max([table_font.measure(str(text)) for text in texts] + [0])  
+    table.column(column, width=max(minimum, widest + 30), stretch=False)  
 
 """ FUNCTIONS RELATED TO GENERATING MOVIE REPORT """
 # Movie Report GUI
@@ -57,11 +62,16 @@ def movie_report_view(report_frame, view_button):
     table.heading('genre', text="Genre")
     table.heading('total', text="Total Cast Members")
     table.heading('main', text="Main Cast")
-    table.place(relx=0, rely=0, relwidth=1, relheight=1)
+    table.column('title', width=170, stretch=False)  
+    table.column('date', width=100, stretch=False)  
+    table.column('genre', width=90, stretch=False) 
+    table.column('total', width=140, stretch=False)  
+    table.column('main', width=300, stretch=False) 
+    table.place(relx=0, rely=0, relwidth=1, relheight=1, width=-18, height=-18) 
 
-    x_scroll = ttk.Scrollbar(table_frame, orient="horizontal", command=table.xview)   # Horizontal scrollbar for Table
+    x_scroll = ttk.Scrollbar(table_frame, orient="horizontal", command=table.xview) 
     x_scroll.pack(side="bottom", fill="x")
-    y_scroll = ttk.Scrollbar(table_frame, orient="vertical", command=table.yview)     # Vertical scrollbar for Table
+    y_scroll = ttk.Scrollbar(table_frame, orient="vertical", command=table.yview)    
     y_scroll.pack(side="right", fill="y")
     table.configure(xscrollcommand=x_scroll.set, yscrollcommand=y_scroll.set)         
 
@@ -83,8 +93,10 @@ def movie_report_connect(start, end, table, num_movs):
 
     num_records = len(records)
 
-    main_casts = [("Unknown" if x[4] == None else x[4]) for x in records]   # Stores the string values of each row retrieved from main casts column in the query
-    max_casts = max(s.count("\n") for s in main_casts)                      # Used for formatting the height of each row in the displayed table
+    main_casts = [("Unknown" if x[4] == None else x[4]) for x in records]   
+    max_casts = max(s.count("\n") for s in main_casts)                      
+    fit_column(table, 'main', [line for s in main_casts for line in s.split("\n")], 300)  
+    fit_column(table, 'title', [x[0] for x in records], 170) 
     
     table_style = ttk.Style()
     table_style.configure("Treeview", rowheight=20*(max_casts+1))
@@ -380,13 +392,13 @@ def filmography_report_view(report_frame, view_button):
     table.heading('character', text="Character Name")
     table.heading('role', text="Role Type")
     table.heading('awards', text="Movie Awards")
-    table.column('title', width=170)
-    table.column('date', width=100)
-    table.column('genre', width=90)
-    table.column('character', width=140)
-    table.column('role', width=90)
-    table.column('awards', width=100)
-    table.place(relx=0, rely=0, relwidth=1, relheight=1)
+    table.column('title', width=170, stretch=False)  
+    table.column('date', width=100, stretch=False) 
+    table.column('genre', width=90, stretch=False) 
+    table.column('character', width=140, stretch=False) 
+    table.column('role', width=90, stretch=False) 
+    table.column('awards', width=100, stretch=False) 
+    table.place(relx=0, rely=0, relwidth=1, relheight=1, width=-18, height=-18) 
 
     x_scroll = ttk.Scrollbar(table_frame, orient="horizontal", command=table.xview)   
     x_scroll.pack(side="bottom", fill="x")
